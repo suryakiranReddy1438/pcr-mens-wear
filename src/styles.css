@@ -46,3 +46,19 @@
   .purchase-modal{padding:16px!important}
 }
 @media(max-width:460px){.purchase-summary{gap:8px}.purchase-summary .metric{padding:11px}}
+
+
+.inventory-page{width:100%}
+.inventory-filters{display:flex;gap:8px;align-items:center}
+.inventory-filters input,.inventory-filters select,.inventory-review input{border:1px solid #e8e7e1;border-radius:6px;background:#fff;padding:8px 10px;color:#555;font:10px 'DM Sans',sans-serif;min-width:130px}
+.inventory-modal{width:min(520px,96vw);max-height:90vh;overflow:auto}
+.inventory-modal>.panelhead{margin-bottom:12px}
+.inventory-modal label{display:block;font-size:10px;font-weight:700;color:#555;margin:13px 0}
+.inventory-modal input,.inventory-modal select{display:block;width:100%;padding:10px;border:1px solid #e5e4de;border-radius:6px;margin-top:6px;background:#fff;color:#333;font-size:11px}
+.inventory-modal input:focus,.inventory-modal select:focus,.inventory-filters input:focus,.inventory-filters select:focus{outline:0;border-color:#b49351;box-shadow:0 0 0 3px #b4935118}
+.inventory-review{display:grid;gap:5px;min-width:125px}
+.inventory-review input{min-width:120px;width:100%}
+.inventory-review button{text-align:left}
+.inventory-modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.inventory-modal .actions button{display:flex;align-items:center;gap:6px}
+@media(max-width:720px){.inventory-filters{flex-wrap:wrap}.inventory-filters input,.inventory-filters select{flex:1;min-width:110px}.inventory-modal{padding:16px!important}}
