@@ -4,7 +4,7 @@ A dedicated single-business retail operations application for PCR Mens Wear, Mud
 
 ## Current status
 
-Phase 0 starter UI: responsive black, ivory and gold dashboard; sample overview; searchable product catalogue; temporary add-product interaction. Data is held in browser memory and resets on refresh. No database, real customer data, payment gateway or production credentials are connected.
+Development foundation: login-only authentication, owner-managed staff provisioning, database-backed product catalogue and variant records, and a supplier / purchasing / goods-receipt workflow. The Overview, Sales, Customers and Reports areas still contain placeholders or sample figures. The new purchasing workflow is not live until its migration is applied to the Development database and tested with an Owner / Manager / Stock login. No production credentials or live payments are connected.
 
 ## Run locally
 
@@ -18,7 +18,7 @@ Phase 0 starter UI: responsive black, ivory and gold dashboard; sample overview;
 
 1. Foundation, separate environments, authentication and role permissions.
 2. Products, categories, variants, SKU generation, stock ledger and ageing batches.
-3. Suppliers, purchase orders, goods receipts, bills and supplier returns.
+3. Suppliers, purchase orders, atomic goods receipts and weighted-average inventory costing. Supplier returns and supplier bill/payment reconciliation remain follow-up work.
 4. POS, invoices, payments, customer profiles, returns and exchanges.
 5. Expenses, double-entry accounting records, dashboard and reports.
 6. Online storefront, OTP checkout, payment verification and shared inventory.
@@ -46,7 +46,7 @@ See `.env.example` for placeholder environment variable names. Never commit real
 
 - Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the local environment or hosting settings. The browser key is publishable; never put a service-role key in frontend variables or GitHub.
 - The app provides sign-in only. There is no employee sign-up or self-registration workflow. Also disable public signups in Supabase Dashboard → Authentication → Settings → User Signups → Allow new users to sign up. The Owner-only Edge Function uses the server-side Admin API and still works with public signups disabled.
-- Apply migrations in order. Migration `0002_owner_controlled_staff.sql` removes the automatic Auth-user-to-Sales-profile trigger. A login without a staff profile is rejected, even if an Auth user was created outside the app.
+- Apply migrations in order: `0001_core_foundation.sql`, `0002_owner_controlled_staff.sql`, then `0003_suppliers_purchasing_goods_receipts.sql`. Migration `0002_owner_controlled_staff.sql` removes the automatic Auth-user-to-Sales-profile trigger; `0003` defensively repeats that removal and adds purchasing tables and receipt-posting functions. A login without a staff profile is rejected, even if an Auth user was created outside the app.
 - Create the first Owner login once from Supabase Dashboard → Authentication → Users → Add user. Use a business-controlled email and a strong password. Copy that Auth user's UUID.
 - Bootstrap the first Owner profile in the Development SQL Editor (replace the UUID and name). This is a one-time administrator action:
   ```sql
@@ -60,3 +60,13 @@ See `.env.example` for placeholder environment variable names. Never commit real
 - Owner role cannot be granted through the staff screen. Only the initial trusted bootstrap step can establish the first Owner. Staff accounts are created by the Owner; employees cannot assign themselves a role.
 - This is still a development foundation. Staff activation/deactivation, password reset, role-specific screen permissions and full audit history are follow-up work. The dashboard still contains sample/temporary business data.
 
+
+## Purchasing workflow (Development)
+
+- Owner / Manager can maintain suppliers and create purchase orders. Stock staff can view orders and post goods receipts.
+- A purchase order does not increase inventory. Accepted quantities enter the stock ledger only when a goods receipt is posted.
+- Goods receipt creation and posting run in one database transaction. The browser cannot directly insert stock movements or write receipt ledger entries.
+- Receipt quality can be marked sellable, inspection or damaged. Only sellable received units increase sellable stock and enter weighted-average inventory costing.
+- Each variant keeps a latest purchase cost reference separately from its weighted-average cost. Product creation does not create stock; weighted-average cost remains zero until stock is received.
+- The goods receipt RPC locks the purchase order and affected variants, checks remaining ordered quantities and prevents duplicate posting. It updates purchase-order received quantities and stock movements together.
+- This phase does not yet include supplier returns, purchase bill settlement, supplier payment tracking, or historical cost correction tools.
