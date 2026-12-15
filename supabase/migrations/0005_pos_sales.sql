@@ -114,5 +114,5 @@ begin
  end loop;
  return jsonb_build_object('sale_id',v_sale_id,'invoice_number',trim(p_invoice_number),'subtotal',v_subtotal,'discount',p_discount_amount,'total',v_total,'status','completed');
 end; $$;
-revoke all on function public.create_pos_sale(text,text,text,numeric,jsonb,jsonb,text) from public;
+revoke all on function public.create_pos_sale(text,text,text,numeric,jsonb,jsonb,text) from public, anon;
 grant execute on function public.create_pos_sale(text,text,text,numeric,jsonb,jsonb,text) to authenticated;
