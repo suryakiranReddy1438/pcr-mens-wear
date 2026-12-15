@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { ClipboardCheck, Plus, RefreshCw, Truck, PackageCheck, X } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
-import { money } from "../data";
 
 type Supplier = { id: string; name: string; contact_person: string | null; phone: string | null; gstin: string | null; is_active: boolean };
 type Variant = { id: string; sku: string; size: string | null; colour: string | null; latest_purchase_cost: number; purchase_cost: number; selling_price: number; products: { name: string } | null };
