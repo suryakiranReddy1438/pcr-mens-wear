@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { Copy, RefreshCw, ShieldCheck, UserPlus, Users } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
@@ -29,7 +30,7 @@ export default function StaffManagement({ currentRole }: { currentRole: string }
 
   useEffect(() => { void loadStaff(); }, []);
 
-  async function createStaff(event: React.FormEvent<HTMLFormElement>) {
+  async function createStaff(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase) return;
     setSaving(true); setMessage(""); setCreatedId("");
