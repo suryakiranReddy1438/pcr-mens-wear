@@ -19,11 +19,12 @@ Development foundation: login-only authentication, owner-managed staff provision
 1. Foundation, separate environments, authentication and role permissions.
 2. Products, categories, variants, SKU generation, stock ledger and ageing batches.
 3. Suppliers, purchase orders, atomic goods receipts and weighted-average inventory costing. Supplier returns and supplier bill/payment reconciliation remain follow-up work.
-4. POS, invoices, payments, customer profiles, returns and exchanges.
-5. Expenses, double-entry accounting records, dashboard and reports.
-6. Online storefront, OTP checkout, payment verification and shared inventory.
-7. Delivery, COD reconciliation and customer returns.
-8. Security review, backups, restore test and production launch.
+4. Inventory quality transfers, physical stock counts and Owner-approved adjustments.
+5. POS, invoices, payments, customer profiles, returns and exchanges.
+6. Expenses, double-entry accounting records, dashboard and reports.
+7. Online storefront, OTP checkout, payment verification and shared inventory.
+8. Delivery, COD reconciliation and customer returns.
+9. Security review, backups, restore test and production launch.
 
 ## Non-negotiable business rules
 
@@ -70,3 +71,13 @@ See `.env.example` for placeholder environment variable names. Never commit real
 - Each variant keeps a latest purchase cost reference separately from its weighted-average cost. Product creation does not create stock; weighted-average cost remains zero until stock is received.
 - The goods receipt RPC locks the purchase order and affected variants, checks remaining ordered quantities and prevents duplicate posting. It updates purchase-order received quantities and stock movements together.
 - This phase does not yet include supplier returns, purchase bill settlement, supplier payment tracking, or historical cost correction tools.
+
+## Inventory and stock control (Development)
+
+- Inventory balances are calculated from the stock movement ledger by product variant and stock quality; no editable on-hand quantity is stored in the browser.
+- Stock quality can be transferred through a server-side RPC. Each transfer creates linked negative and positive ledger movements and cannot exceed the source-quality balance.
+- Physical stock counts create pending adjustment requests. Only the Owner can approve or reject them; approval checks that the system balance has not changed since the count was submitted, then posts an auditable adjustment movement.
+- Low-stock attention is calculated against each variant's configured threshold. Sellable inventory value uses sellable units multiplied by weighted-average cost; other quality buckets are displayed separately.
+- Direct authenticated INSERT, UPDATE and DELETE privileges on stock movements are revoked. Inventory write operations use role-checked database functions.
+- Apply `0004_inventory_stock_control.sql` only after reviewing the migration and testing it in Development. Do not apply it to Production.
+- This phase does not yet implement sales deductions, reservations from live orders, supplier-return dispatch, ageing reports or cost recalculation after all types of inventory adjustments. End-to-end tests are required before live use.
