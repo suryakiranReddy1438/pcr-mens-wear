@@ -96,7 +96,7 @@ export default function PurchasesManagement({ currentRole }: { currentRole: stri
     if(statusError){setMessage("Order saved as draft but could not be marked ordered: "+statusError.message);}
     else setMessage(`Purchase order ${poNumber} created. No stock has been added yet.`);
     setSupplierId("");setExpectedDate("");setPoNotes("");setDraftLines([{variant_id:"",quantity:"1",unit_cost:""}]);setShowOrder(false);
-    await load();if(!statusError)setMessage(`Purchase order ${poNumber} created. No stock has been added yet.`);setSaving(false);
+    await load();setMessage(statusError?"Purchase order was saved as a draft, but could not be marked ordered: "+statusError.message:`Purchase order ${poNumber} created. No stock has been added yet.`);setSaving(false);
   }
 
   function openReceive(po:PurchaseOrder){
