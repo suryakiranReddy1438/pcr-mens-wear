@@ -62,3 +62,22 @@
 .inventory-modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .inventory-modal .actions button{display:flex;align-items:center;gap:6px}
 @media(max-width:720px){.inventory-filters{flex-wrap:wrap}.inventory-filters input,.inventory-filters select{flex:1;min-width:110px}.inventory-modal{padding:16px!important}}
+
+
+.sales-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.8fr);gap:16px;align-items:start;margin-bottom:16px}
+.sales-search{width:100%;padding:10px 12px;border:1px solid #e7e4dc;border-radius:7px;background:#fff;color:#333;margin:0 0 12px;font:11px 'DM Sans',sans-serif}
+.sales-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:620px;overflow:auto}
+.sales-product{display:grid;gap:6px;text-align:left;padding:12px;border:1px solid #ece9e1;border-radius:8px;background:#fff;color:#333;cursor:pointer}
+.sales-product small,.cart-line small{display:block;color:#888;font-size:10px}
+.sales-product strong{display:flex;justify-content:space-between;align-items:center;color:#9a7a3c}
+.sales-cart form>label{display:block;margin:10px 0;font-size:10px;color:#555;font-weight:700}
+.sales-cart input,.sales-cart select{display:block;width:100%;padding:9px;border:1px solid #e6e3db;border-radius:6px;background:#fff;color:#333;margin-top:5px;font-size:11px}
+.cart-lines{border-top:1px solid #eee;border-bottom:1px solid #eee;padding:8px 0;margin:12px 0;max-height:230px;overflow:auto}
+.cart-line{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #f1f0eb;font-size:11px}
+.cart-line>div{display:flex;align-items:center;gap:7px}
+.cart-line button{border:1px solid #e8e5dd;background:#fff;border-radius:5px;padding:5px;color:#555}
+.sales-total{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px 0;font-size:11px;color:#777}
+.sales-total strong{font-size:13px;color:#222}
+.sales-checkout{width:100%;justify-content:center;padding:12px}
+@media(max-width:900px){.sales-layout{grid-template-columns:1fr}}
+@media(max-width:560px){.sales-products{grid-template-columns:1fr}}
