@@ -69,6 +69,7 @@ begin
  if v_role is null or v_role not in ('owner','manager','sales') then raise exception 'You do not have permission to create POS sales.'; end if;
  if p_invoice_number is null or length(trim(p_invoice_number))<3 then raise exception 'Enter a valid invoice number.'; end if;
  if p_lines is null or jsonb_typeof(p_lines)<>'array' or jsonb_array_length(p_lines)=0 then raise exception 'Add at least one sale item.'; end if;
+ if exists (select 1 from jsonb_array_elements(p_lines) x group by x->>'variant_id' having count(*)>1) then raise exception 'Each variant must appear only once in the bill.'; end if;
  if p_payments is null or jsonb_typeof(p_payments)<>'array' or jsonb_array_length(p_payments)=0 then raise exception 'Record at least one payment.'; end if;
  if p_discount_amount is null or p_discount_amount<0 then raise exception 'Discount cannot be negative.'; end if;
  -- Lock variants in stable UUID order to prevent overselling and deadlocks.
