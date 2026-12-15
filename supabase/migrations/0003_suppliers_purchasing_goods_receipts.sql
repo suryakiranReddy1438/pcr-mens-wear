@@ -377,7 +377,7 @@ begin
   if p_expected_date is not null and p_expected_date < current_date then
     raise exception 'Expected delivery date cannot be earlier than the order date.';
   end if;
-  if jsonb_typeof(p_lines) <> 'array' or jsonb_array_length(p_lines) = 0 then
+  if p_lines is null or jsonb_typeof(p_lines) <> 'array' or jsonb_array_length(p_lines) = 0 then
     raise exception 'Add at least one product variant to the purchase order.';
   end if;
 
