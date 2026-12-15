@@ -1,1 +1,1 @@
-export type Product={id:string;name:string;category:string;sku:string;variant:string;cost:number;price:number;stock:number};export type Section='Overview'|'Products'|'Inventory'|'Sales'|'Purchases'|'Customers'|'Reports'|'Settings';
+export type Product={id:string;name:string;category:string;sku:string;variant:string;cost:number;price:number;stock:number};export type Section='Overview'|'Products'|'Inventory'|'Sales'|'Returns'|'Purchases'|'Customers'|'Reports'|'Settings';
