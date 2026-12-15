@@ -81,3 +81,11 @@ See `.env.example` for placeholder environment variable names. Never commit real
 - Direct authenticated INSERT, UPDATE and DELETE privileges on stock movements are revoked. Inventory write operations use role-checked database functions.
 - Apply `0004_inventory_stock_control.sql` only after reviewing the migration and testing it in Development. Do not apply it to Production.
 - This phase does not yet implement sales deductions, reservations from live orders, supplier-return dispatch, ageing reports or cost recalculation after all types of inventory adjustments. End-to-end tests are required before live use.
+
+## POS sales foundation (Development)
+
+- The in-store POS records invoice headers, immutable sale-line snapshots and one or more payment records.
+- POS checkout runs through the `create_pos_sale` database function. It role-checks Owner/Manager/Sales, locks selected variants, checks sellable stock, validates payment totals and atomically writes the invoice, payments and negative stock-ledger movements.
+- In-store payment methods currently supported: cash, physical UPI received at the shop, and card. Online gateway UPI and COD are intentionally not represented as in-store tender types.
+- The first POS screen supports one payment method per invoice. Split tender, invoice printing/PDF, barcode scanning, tax configuration, customer master integration, sales returns/refunds and online orders are not yet implemented.
+- Apply `0005_pos_sales.sql` only after 0001–0004 and only in Development after reviewing it. Do not use real transactions before runtime testing.
