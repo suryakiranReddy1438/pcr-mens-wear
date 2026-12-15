@@ -44,7 +44,6 @@ export default function ReturnsManagement({currentRole}:{currentRole:string}) {
   const already=returned.filter(x=>x.sale_item_id===item.id).reduce((n,x)=>n+x.quantity,0);
   return {...item,remaining:Math.max(0,item.quantity-already)};
  })??[],[selectedSale,returned]);
- const pendingSaleChoices=sales.filter(s=>s.channel==="in_store"&&s.status==="completed" && s.id!==returns.find(r=>r.id===linkReturn)?.original_sale_id);
 
  function newReturnNumber(){return "PCR-RET-"+Date.now().toString().slice(-8);}
  async function submitReturn(e:React.FormEvent<HTMLFormElement>){
