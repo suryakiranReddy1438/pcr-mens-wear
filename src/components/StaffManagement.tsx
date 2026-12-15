@@ -40,7 +40,7 @@ export default function StaffManagement({ currentRole }: { currentRole: string }
     if (error || data?.error) {
       setMessage(data?.error ?? error?.message ?? "Staff account could not be created.");
     } else {
-      setMessage("Staff account created. Share the login email and temporary password securely with the employee.");
+      setMessage("Staff account created. Share the login email and initial password securely with the employee.");
       setCreatedId(data.staff.userId);
       setDisplayName(""); setEmail(""); setPassword(""); setRole("sales");
       await loadStaff();
@@ -58,7 +58,7 @@ export default function StaffManagement({ currentRole }: { currentRole: string }
         <form className="staff-form" onSubmit={createStaff}>
           <label>Employee full name<input required maxLength={100} value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="Enter employee name"/></label>
           <label>Login email address<input required type="email" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} placeholder="employee@example.com"/></label>
-          <label>Temporary password<input required type="password" minLength={12} maxLength={128} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 12 characters"/><small>Set a unique temporary password and share it privately with the employee.</small></label>
+          <label>Initial password<input required type="password" minLength={12} maxLength={128} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 12 characters"/><small>Set a strong initial password and share it privately with the employee.</small></label>
           <label>Assign role<select value={role} onChange={e=>setRole(e.target.value as Role)}><option value="sales">Sales — POS and customer sales</option><option value="stock">Stock — inventory operations</option><option value="manager">Manager — operational management</option></select></label>
           <div className="staff-note">The system generates the unique User ID automatically. Owner access cannot be assigned here.</div>
           <button className="goldbtn" type="submit" disabled={saving}>{saving ? "Creating account…" : "Create staff login"}</button>
