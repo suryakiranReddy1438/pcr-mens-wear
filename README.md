@@ -42,18 +42,21 @@ Phase 0 starter UI: responsive black, ivory and gold dashboard; sample overview;
 No GST return filing, e-invoice/e-way bill government API, MCA/ROC filing, manufacturing, multi-tenant SaaS or subscription billing.
 
 See `.env.example` for placeholder environment variable names. Never commit real credentials.
-## Authentication setup (Development)
+## Authentication and owner-managed staff (Development)
 
-- Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the local environment or deployment environment. The publishable/anon key is designed for browser use; never place a service-role key in frontend variables.
-- Staff sign-in uses Supabase email/password authentication. Public self-registration is intentionally not exposed in the app.
-- The database trigger creates a new staff profile with the `sales` role by default.
-- Create the first Owner login from Supabase Dashboard → Authentication → Users → Add user. Use an email controlled by the business.
-- After that user exists, copy its UUID from Authentication → Users and run this one-time bootstrap in the Development SQL Editor, replacing the placeholder:
+- Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the local environment or hosting settings. The browser key is publishable; never put a service-role key in frontend variables or GitHub.
+- The app provides sign-in only. There is no employee sign-up or self-registration workflow.
+- Apply migrations in order. Migration `0002_owner_controlled_staff.sql` removes the automatic Auth-user-to-Sales-profile trigger. A login without a staff profile is rejected, even if an Auth user was created outside the app.
+- Create the first Owner login once from Supabase Dashboard → Authentication → Users → Add user. Use a business-controlled email and a strong password. Copy that Auth user's UUID.
+- Bootstrap the first Owner profile in the Development SQL Editor (replace the UUID and name). This is a one-time administrator action:
   ```sql
-  update public.staff_profiles
-  set role = 'owner', is_active = true
-  where user_id = 'REPLACE_WITH_OWNER_AUTH_USER_UUID';
+  insert into public.staff_profiles (user_id, display_name, role, is_active)
+  values ('REPLACE_WITH_OWNER_AUTH_USER_UUID', 'PCR Owner', 'owner', true)
+  on conflict (user_id) do update
+  set display_name = excluded.display_name, role = 'owner', is_active = true;
   ```
-- Confirm exactly one row was updated. Sign in to the app with that account. Do not share the password or service-role key.
-- Later staff accounts should be created by the Owner through a controlled staff-management workflow; do not promote users by changing browser-side metadata.
-- The current dashboard still contains sample/temporary UI data. Authentication is the first connected layer; product persistence and role-specific module permissions are separate follow-up work.
+- Deploy the Edge Function from the repository root using Supabase CLI: `supabase functions deploy create-staff-user`. The hosted function must retain its server-side `SUPABASE_SERVICE_ROLE_KEY` secret; never expose that key to the browser or commit it.
+- After the Owner signs in, open Settings → Staff access. The Owner can create Manager, Sales and Stock accounts by entering the employee name, email and a temporary password (minimum 12 characters). Supabase generates the unique User ID. The function verifies the signed-in Owner server-side, creates the Auth login and staff profile, and rolls back the Auth user if profile creation fails.
+- Owner role cannot be granted through the staff screen. Only the initial trusted bootstrap step can establish the first Owner. Staff accounts are created by the Owner; employees cannot assign themselves a role.
+- This is still a development foundation. Staff activation/deactivation, password reset, role-specific screen permissions and full audit history are follow-up work. The dashboard still contains sample/temporary business data.
+
