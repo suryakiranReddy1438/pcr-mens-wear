@@ -190,7 +190,7 @@ begin
   if v_role is distinct from 'owner'::public.staff_role then
     raise exception 'Only the Owner can approve or reject stock-count adjustments.';
   end if;
-  if p_decision not in ('approve','reject') then
+  if p_decision is null or p_decision not in ('approve','reject') then
     raise exception 'Decision must be approve or reject.';
   end if;
 
