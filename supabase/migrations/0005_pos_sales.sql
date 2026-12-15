@@ -51,8 +51,8 @@ drop policy if exists "active staff read sale items" on public.sale_items;
 create policy "active staff read sale items" on public.sale_items for select to authenticated using(public.is_staff_active());
 drop policy if exists "active staff read sale payments" on public.sale_payments;
 create policy "active staff read sale payments" on public.sale_payments for select to authenticated using(public.is_staff_active());
+revoke all on public.sales,public.sale_items,public.sale_payments from anon,authenticated;
 grant select on public.sales,public.sale_items,public.sale_payments to authenticated;
-revoke insert,update,delete on public.sales,public.sale_items,public.sale_payments from authenticated;
 revoke insert,update,delete on public.stock_movements from authenticated;
 
 create or replace function public.create_pos_sale(
