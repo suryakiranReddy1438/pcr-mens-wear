@@ -44,8 +44,10 @@ export default function AuthGate({ children }: { children: (profile: StaffProfil
       .single()
       .then(({ data, error: profileError }) => {
         if (!mounted) return;
-        if (profileError) setError('Your login exists, but the PCR staff profile could not be loaded. Ask the Owner to verify your staff access.');
-        else if (!data?.is_active) {
+        if (profileError || !data) {
+          setError('This login has not been created by the PCR Owner. Ask the Owner to create your staff account.');
+          void supabase?.auth.signOut();
+        } else if (!data.is_active) {
           setError('This staff account is inactive. Please contact the Owner.');
           void supabase?.auth.signOut();
         } else {
