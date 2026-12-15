@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { AlertTriangle, ArrowLeftRight, ClipboardCheck, RefreshCw, ShieldCheck, Boxes } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import { money } from "../data";
@@ -33,7 +34,7 @@ export default function InventoryManagement({currentRole}:{currentRole:string}){
  const totalOther=variants.reduce((n,v)=>n+qualities.filter(q=>q!=="sellable").reduce((a,q)=>a+qtyFor(v,q),0),0);
  const low=variants.filter(v=>qtyFor(v,"sellable")<=v.low_stock_threshold);
  const value=variants.reduce((n,v)=>n+Math.max(0,qtyFor(v,"sellable"))*Number(v.weighted_average_cost),0);
- async function transfer(e:React.FormEvent<HTMLFormElement>){
+ async function transfer(e:FormEvent<HTMLFormElement>){
   e.preventDefault();if(!supabase||!canOperate)return;
   const v=variants.find(x=>x.id===variantId),q=Number(quantity);
   if(!v||!Number.isInteger(q)||q<=0||q>qtyFor(v,fromQuality)||fromQuality===toQuality||reason.trim().length<3){setMessage("Check the variant, available source quantity, different quality statuses and reason.");return;}
@@ -42,7 +43,7 @@ export default function InventoryManagement({currentRole}:{currentRole:string}){
   if(error)setMessage("Transfer failed: "+error.message);else{setShowTransfer(false);setReason("");setQuantity("1");await load();setMessage("Stock quality transfer completed and recorded in the ledger.");}
   setSaving(false);
  }
- async function submitCount(e:React.FormEvent<HTMLFormElement>){
+ async function submitCount(e:FormEvent<HTMLFormElement>){
   e.preventDefault();if(!supabase||!canOperate)return;
   const v=variants.find(x=>x.id===countVariant),n=Number(counted);
   if(!v||!Number.isInteger(n)||n<0||countReason.trim().length<3){setMessage("Choose a variant and enter a valid physical count and reason.");return;}
