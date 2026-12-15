@@ -340,3 +340,78 @@ $$;
 revoke all on function public.create_and_post_goods_receipt(uuid,text,text,date,jsonb) from public;
 grant execute on function public.create_and_post_goods_receipt(uuid,text,text,date,jsonb) to authenticated;
 revoke insert on public.goods_receipts, public.goods_receipt_items from authenticated;
+
+-- Purchase order headers and received quantities are changed only by database functions.
+create or replace function public.create_purchase_order(
+  p_po_number text,
+  p_supplier_id uuid,
+  p_expected_date date,
+  p_notes text,
+  p_lines jsonb
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_role public.staff_role;
+  v_po_id uuid;
+  v_line jsonb;
+  v_variant_id uuid;
+  v_qty integer;
+  v_cost numeric(12,2);
+  v_line_count integer := 0;
+begin
+  select role into v_role from public.staff_profiles
+  where user_id = auth.uid() and is_active = true;
+  if v_role is null or v_role not in ('owner','manager') then
+    raise exception 'Only the Owner or Manager can create purchase orders.';
+  end if;
+  if p_po_number is null or length(trim(p_po_number)) = 0 then
+    raise exception 'Purchase order number is required.';
+  end if;
+  if not exists (select 1 from public.suppliers where id = p_supplier_id and is_active = true) then
+    raise exception 'Select an active supplier.';
+  end if;
+  if p_expected_date is not null and p_expected_date < current_date then
+    raise exception 'Expected delivery date cannot be earlier than the order date.';
+  end if;
+  if jsonb_typeof(p_lines) <> 'array' or jsonb_array_length(p_lines) = 0 then
+    raise exception 'Add at least one product variant to the purchase order.';
+  end if;
+
+  insert into public.purchase_orders(
+    po_number, supplier_id, order_date, expected_date, status, notes, created_by
+  ) values (
+    trim(p_po_number), p_supplier_id, current_date, p_expected_date, 'ordered',
+    nullif(trim(coalesce(p_notes,'')), ''), auth.uid()
+  ) returning id into v_po_id;
+
+  for v_line in select value from jsonb_array_elements(p_lines)
+  loop
+    v_variant_id := (v_line->>'variant_id')::uuid;
+    v_qty := (v_line->>'ordered_quantity')::integer;
+    v_cost := (v_line->>'unit_cost')::numeric;
+    if coalesce(v_qty,0) <= 0 then raise exception 'Order quantities must be positive whole numbers.'; end if;
+    if v_cost is null or v_cost < 0 then raise exception 'Order unit costs must be zero or greater.'; end if;
+    if not exists (
+      select 1 from public.product_variants pv
+      join public.products p on p.id = pv.product_id
+      where pv.id = v_variant_id and pv.is_active = true and p.is_active = true
+    ) then raise exception 'A selected product variant is inactive or no longer exists.'; end if;
+
+    insert into public.purchase_order_items(
+      purchase_order_id, variant_id, ordered_quantity, received_quantity, unit_cost
+    ) values (v_po_id, v_variant_id, v_qty, 0, v_cost);
+    v_line_count := v_line_count + 1;
+  end loop;
+
+  return jsonb_build_object('purchase_order_id', v_po_id, 'po_number', trim(p_po_number), 'lines', v_line_count, 'status', 'ordered');
+end;
+$$;
+
+revoke all on function public.create_purchase_order(text,uuid,date,text,jsonb) from public;
+grant execute on function public.create_purchase_order(text,uuid,date,text,jsonb) to authenticated;
+revoke insert, update, delete on public.purchase_orders, public.purchase_order_items from authenticated;
+grant select on public.purchase_orders, public.purchase_order_items to authenticated;
