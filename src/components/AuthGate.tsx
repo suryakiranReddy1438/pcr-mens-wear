@@ -1,6 +1,7 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { LockKeyhole, LogOut, ShieldCheck, Store } from 'lucide-react';
+import { LockKeyhole, ShieldCheck, Store } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 type StaffProfile = {
@@ -9,7 +10,7 @@ type StaffProfile = {
   is_active: boolean;
 };
 
-export default function AuthGate({ children }: { children: (profile: StaffProfile, onSignOut: () => Promise<void>) => React.ReactNode }) {
+export default function AuthGate({ children }: { children: (profile: StaffProfile, onSignOut: () => Promise<void>) => ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<StaffProfile | null>(null);
   const [loading, setLoading] = useState(true);
