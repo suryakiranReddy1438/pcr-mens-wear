@@ -19,8 +19,6 @@ export default function ReturnsManagement({currentRole}:{currentRole:string}) {
  const [refundMethod,setRefundMethod]=useState("cash");
  const [reference,setReference]=useState("");
  const [notes,setNotes]=useState("");
- const [replacement,setReplacement]=useState("");
- const [linkReturn,setLinkReturn]=useState("");
  const [loading,setLoading]=useState(true);
  const [saving,setSaving]=useState(false);
  const [message,setMessage]=useState("");
@@ -69,14 +67,6 @@ export default function ReturnsManagement({currentRole}:{currentRole:string}) {
   }
   setSaving(false);
  }
- async function submitLink(e:React.FormEvent<HTMLFormElement>){
-  e.preventDefault();if(!supabase||!linkReturn||!replacement)return;
-  setSaving(true);setMessage("");
-  const {data,error}=await supabase.rpc("link_exchange_replacement_sale",{p_return_id:linkReturn,p_replacement_sale_id:replacement});
-  if(error)setMessage("Exchange invoice not linked: "+error.message);
-  else{setMessage("Replacement invoice linked. Exchange credit: "+money(Number(data.exchange_credit_amount))+".");setLinkReturn("");setReplacement("");await load();}
-  setSaving(false);
- }
  if(!isSupabaseConfigured)return <div className="panel pcr-empty">Connect the PCR Development database to manage returns.</div>;
  return <div className="returns-page">
   <div className="heading"><div><label>AFTER-SALES MANAGEMENT</label><h1>Returns & Exchanges</h1><p>Original invoice traceability and inspection-first stock handling.</p></div><button className="filter" onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button></div>
@@ -93,7 +83,7 @@ export default function ReturnsManagement({currentRole}:{currentRole:string}) {
      <label>Original invoice<select required value={saleId} onChange={e=>{setSaleId(e.target.value);setQuantities({});}}><option value="">Select invoice</option>{sales.filter(s=>s.channel==="in_store"&&s.status!=="cancelled"&&s.sale_items?.length).map(s=><option key={s.id} value={s.id}>{s.invoice_number} · {new Date(s.sold_at).toLocaleDateString()} · {money(Number(s.total_amount))} · {s.status}</option>)}</select></label>
      <label>Return number<input required value={returnNumber} onChange={e=>setReturnNumber(e.target.value)} placeholder="PCR-RET-0001"/><button type="button" className="link return-generate" onClick={()=>setReturnNumber(newReturnNumber())}>Generate number</button></label>
      <label>Transaction type<select value={returnType} onChange={e=>setReturnType(e.target.value)}><option value="refund">Return & refund</option><option value="exchange">Exchange credit</option></select></label>
-     {returnType==="refund"?<label>Refund method<select value={refundMethod} onChange={e=>setRefundMethod(e.target.value)}><option value="cash">Cash</option><option value="physical_upi">UPI at store</option><option value="card">Card</option></select></label>:<div className="return-policy">Exchange credit is tracked against the original invoice. Linking the replacement invoice is an audit reference; automatic credit deduction and settlement of any difference are not yet implemented.</div>}
+     {returnType==="refund"?<label>Refund method<select value={refundMethod} onChange={e=>setRefundMethod(e.target.value)}><option value="cash">Cash</option><option value="physical_upi">UPI at store</option><option value="card">Card</option></select></label>:<div className="return-policy">Exchange credit is applied in Sales & Billing when creating the replacement invoice. The replacement must equal or exceed the credit; any difference is collected at checkout. Lower-value replacements are not allowed.</div>}
     </div>
     {selectedSale&&<div className="return-items"><div className="variant-heading"><b>Items on {selectedSale.invoice_number}</b><span>Enter quantities to return</span></div>
      {selectedReturnable.map(item=><div className="return-item" key={item.id}><div><b>{item.product_name_snapshot}</b><small>{item.sku_snapshot} · {[item.size_snapshot,item.colour_snapshot].filter(Boolean).join(" / ")||"Standard"} · Sold {item.quantity} · Remaining {item.remaining}</small></div><div><small>{money(Number(item.unit_price))}/unit</small><input aria-label={"Return quantity for "+item.sku_snapshot} type="number" min="0" max={item.remaining} value={quantities[item.id]??0} disabled={item.remaining===0} onChange={e=>setQuantities(old=>({...old,[item.id]:Math.max(0,Math.min(item.remaining,Number(e.target.value)||0))}))}/></div></div>)}
@@ -104,12 +94,8 @@ export default function ReturnsManagement({currentRole}:{currentRole:string}) {
     <div className="purchase-buttons"><button className="goldbtn" type="submit" disabled={saving||!saleId||!returnNumber.trim()}>{saving?"Processing…":returnType==="refund"?"Process return & refund":"Record exchange credit"}</button></div>
    </form>}
   </section>
-  {pendingExchanges.length>0&&<section className="panel return-panel"><div className="panelhead"><div><h2>Link replacement invoice</h2><p>Connect a completed replacement POS invoice to its pending exchange record.</p></div></div><form className="return-grid" onSubmit={submitLink}>
-   <label>Pending exchange<select required value={linkReturn} onChange={e=>{setLinkReturn(e.target.value);setReplacement("");}}><option value="">Select exchange</option>{pendingExchanges.map(r=><option key={r.id} value={r.id}>{r.return_number} · Credit {money(Number(r.exchange_credit_amount))}</option>)}</select></label>
-   <label>Replacement invoice<select required value={replacement} onChange={e=>setReplacement(e.target.value)}><option value="">Select completed invoice</option>{pendingSaleChoices.map(s=><option key={s.id} value={s.id}>{s.invoice_number} · {money(Number(s.total_amount))}</option>)}</select></label>
-   <div className="purchase-buttons return-link-button"><button className="goldbtn" type="submit" disabled={saving||!linkReturn||!replacement}>Link replacement invoice</button></div>
-  </form></section>}
-  <section className="panel catalogue"><div className="panelhead"><div><h2>Return history</h2><p>Refunds, exchange credits and replacement invoice references.</p></div></div>
+  {pendingExchanges.length>0&&<section className="panel return-panel"><div className="panelhead"><div><h2>Pending exchange credits</h2><p>Complete each replacement through Sales & Billing. Select its pending exchange credit in the POS; the credit and any additional payment will be settled atomically.</p></div></div></section>}
+  <section className="panel catalogue"><div className="panelhead"><div><h2>Return history</h2><p>Refunds, settled exchange credits and replacement invoice references.</p></div></div>
    {loading?<p className="pcr-empty">Loading returns…</p>:returns.length===0?<p className="pcr-empty">No customer returns recorded.</p>:<div className="tablewrap"><table><thead><tr><th>RETURN</th><th>ORIGINAL INVOICE</th><th>TYPE</th><th>REFUND / CREDIT</th><th>REPLACEMENT</th><th>STATUS</th><th>DATE</th></tr></thead><tbody>{returns.map(r=><tr key={r.id}><td><b>{r.return_number}</b></td><td>{sales.find(s=>s.id===r.original_sale_id)?.invoice_number??"Invoice"}</td><td>{r.return_type}</td><td>{money(Number(r.refund_amount||r.exchange_credit_amount))}</td><td>{sales.find(s=>s.id===r.replacement_sale_id)?.invoice_number??"—"}</td><td><span className={"status "+(r.status==="exchange_pending"?"amber":"green")}>{r.status.replace("_"," ")}</span></td><td>{new Date(r.processed_at).toLocaleDateString()}</td></tr>)}</tbody></table></div>}
   </section>
  </div>;
