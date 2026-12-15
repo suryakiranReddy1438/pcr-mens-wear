@@ -45,7 +45,7 @@ See `.env.example` for placeholder environment variable names. Never commit real
 ## Authentication and owner-managed staff (Development)
 
 - Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the local environment or hosting settings. The browser key is publishable; never put a service-role key in frontend variables or GitHub.
-- The app provides sign-in only. There is no employee sign-up or self-registration workflow.
+- The app provides sign-in only. There is no employee sign-up or self-registration workflow. Also disable public signups in Supabase Dashboard → Authentication → Settings → User Signups → Allow new users to sign up. The Owner-only Edge Function uses the server-side Admin API and still works with public signups disabled.
 - Apply migrations in order. Migration `0002_owner_controlled_staff.sql` removes the automatic Auth-user-to-Sales-profile trigger. A login without a staff profile is rejected, even if an Auth user was created outside the app.
 - Create the first Owner login once from Supabase Dashboard → Authentication → Users → Add user. Use a business-controlled email and a strong password. Copy that Auth user's UUID.
 - Bootstrap the first Owner profile in the Development SQL Editor (replace the UUID and name). This is a one-time administrator action:
