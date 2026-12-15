@@ -1,0 +1,99 @@
+import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
+import { Plus, RefreshCw, Search, Shirt, Boxes, Package, AlertTriangle, X } from "lucide-react";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
+import { money } from "../data";
+
+type Category = { id: string; name: string; is_active: boolean };
+type VariantDraft = { sku: string; size: string; colour: string; purchase_cost: string; selling_price: string; supplier_mrp: string; low_stock_threshold: string };
+type VariantRecord = { id: string; sku: string; size: string | null; colour: string | null; purchase_cost: number; selling_price: number; supplier_mrp: number | null; low_stock_threshold: number; is_active: boolean; stock_movements: { quantity_delta: number; quality: string }[] };
+type ProductRecord = { id: string; name: string; brand: string | null; material: string | null; fit: string | null; is_active: boolean; product_categories: { name: string } | null; product_variants: VariantRecord[] };
+const emptyVariant = (): VariantDraft => ({ sku: "", size: "", colour: "", purchase_cost: "", selling_price: "", supplier_mrp: "", low_stock_threshold: "2" });
+
+export default function ProductsManagement({ currentRole }: { currentRole: string }) {
+  const [products, setProducts] = useState<ProductRecord[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [categoryName, setCategoryName] = useState("");
+  const [addingCategory, setAddingCategory] = useState(false);
+  const [name, setName] = useState("");
+  const [brand, setBrand] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [material, setMaterial] = useState("");
+  const [fit, setFit] = useState("");
+  const [description, setDescription] = useState("");
+  const [variants, setVariants] = useState<VariantDraft[]>([emptyVariant()]);
+  const [message, setMessage] = useState("");
+
+  const canManage = currentRole === "owner" || currentRole === "manager";
+  async function load() {
+    if (!supabase) { setLoading(false); return; }
+    setLoading(true); setMessage("");
+    const [productResult, categoryResult] = await Promise.all([
+      supabase.from("products").select("id,name,brand,material,fit,is_active,product_categories(name),product_variants(id,sku,size,colour,purchase_cost,selling_price,supplier_mrp,low_stock_threshold,is_active,stock_movements(quantity_delta,quality))").order("created_at", { ascending: false }),
+      supabase.from("product_categories").select("id,name,is_active").eq("is_active", true).order("name"),
+    ]);
+    if (productResult.error) setMessage("Could not load products: " + productResult.error.message);
+    else setProducts((productResult.data ?? []) as unknown as ProductRecord[]);
+    if (categoryResult.error) setMessage("Could not load categories: " + categoryResult.error.message);
+    else setCategories((categoryResult.data ?? []) as Category[]);
+    setLoading(false);
+  }
+  useEffect(() => { void load(); }, []);
+
+  const visible = useMemo(() => products.filter(p => [p.name,p.brand ?? "",p.product_categories?.name ?? "",...p.product_variants.map(v=>[v.sku,v.size ?? "",v.colour ?? ""].join(" "))].join(" ").toLowerCase().includes(search.toLowerCase())), [products,search]);
+  const allVariants = products.flatMap(p => p.product_variants.filter(v=>v.is_active).map(v=>({product:p,variant:v})));
+  const totalUnits = allVariants.reduce((sum,{variant})=>sum+variant.stock_movements.filter(m=>m.quality==="sellable").reduce((a,m)=>a+m.quantity_delta,0),0);
+  const lowCount = allVariants.filter(({variant})=>variant.stock_movements.filter(m=>m.quality==="sellable").reduce((a,m)=>a+m.quantity_delta,0)<=variant.low_stock_threshold).length;
+  const inventoryValue = allVariants.reduce((sum,{variant})=>sum+variant.stock_movements.filter(m=>m.quality==="sellable").reduce((a,m)=>a+m.quantity_delta,0)*Number(variant.purchase_cost),0);
+
+  function resetForm() { setName("");setBrand("");setCategoryId("");setMaterial("");setFit("");setDescription("");setVariants([emptyVariant()]);setShowForm(false); }
+  function updateVariant(index:number, field:keyof VariantDraft, value:string) { setVariants(old=>old.map((v,i)=>i===index?{...v,[field]:value}:v)); }
+
+  async function saveProduct(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !canManage) return;
+    const clean = variants.map(v=>({...v,sku:v.sku.trim(),purchase_cost:Number(v.purchase_cost),selling_price:Number(v.selling_price),supplier_mrp:v.supplier_mrp===""?null:Number(v.supplier_mrp),low_stock_threshold:Number(v.low_stock_threshold)}));
+    if (!name.trim() || clean.length===0 || clean.some(v=>!v.sku || v.selling_price<=0 || v.purchase_cost<0 || v.low_stock_threshold<0 || !Number.isFinite(v.selling_price) || !Number.isFinite(v.purchase_cost))) { setMessage("Enter a product name and valid details for every variant. Each variant needs a unique SKU and selling price greater than zero."); return; }
+    if (new Set(clean.map(v=>v.sku.toLowerCase())).size!==clean.length) { setMessage("Each variant must have a different SKU."); return; }
+    setSaving(true);setMessage("");
+    const {data:product,error:productError}=await supabase.from("products").insert({name:name.trim(),brand:brand.trim()||null,category_id:categoryId||null,material:material.trim()||null,fit:fit.trim()||null,description:description.trim()||null}).select("id").single();
+    if(productError||!product){setMessage("Product could not be saved: "+(productError?.message??"Unknown error"));setSaving(false);return;}
+    const rows=clean.map(v=>({product_id:product.id,sku:v.sku,size:v.size.trim()||null,colour:v.colour.trim()||null,purchase_cost:v.purchase_cost,selling_price:v.selling_price,supplier_mrp:v.supplier_mrp,low_stock_threshold:v.low_stock_threshold}));
+    const {error:variantError}=await supabase.from("product_variants").insert(rows);
+    if(variantError){await supabase.from("products").delete().eq("id",product.id);setMessage("Variant save failed. The incomplete product was rolled back. Check SKU uniqueness and try again. "+variantError.message);setSaving(false);return;}
+    setMessage("Product and variants saved to the PCR database. Stock will be added later through an approved goods receipt.");
+    resetForm();await load();setSaving(false);
+  }
+
+  async function addCategory(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();if(!supabase||!canManage||!categoryName.trim())return;
+    setAddingCategory(true);const {data,error}=await supabase.from("product_categories").insert({name:categoryName.trim()}).select("id,name,is_active").single();
+    if(error)setMessage("Category could not be saved: "+error.message);
+    else{setCategories(old=>[...old,data as Category].sort((a,b)=>a.name.localeCompare(b.name)));setCategoryId(data.id);setCategoryName("");setMessage("Category added.");}
+    setAddingCategory(false);
+  }
+
+  if(!isSupabaseConfigured)return <div className="panel pcr-empty"><h2>Connect the PCR database</h2><p>Set the Supabase Development project URL and publishable key in the app environment. Product records will then be stored centrally instead of in browser memory.</p></div>;
+  return <div className="products-page">
+    <div className="heading"><div><label>CATALOGUE & INVENTORY</label><h1>Products</h1><p>Database-connected catalogue with separate size and colour variants.</p></div><div className="product-actions"><button className="filter" onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button>{canManage&&<button className="goldbtn" onClick={()=>setShowForm(true)}><Plus size={16}/> Add product</button>}</div></div>
+    {message&&<div className="product-message" role="status">{message}</div>}
+    <div className="metrics"><div className="metric"><div className="metatop"><span>PRODUCTS</span><i><Shirt size={17}/></i></div><strong>{products.length}</strong><small>Catalogue entries</small></div><div className="metric"><div className="metatop"><span>SELLABLE UNITS</span><i><Boxes size={17}/></i></div><strong>{totalUnits}</strong><small>Calculated from stock ledger</small></div><div className="metric"><div className="metatop"><span>LOW / REORDER</span><i><AlertTriangle size={17}/></i></div><strong>{lowCount}</strong><small>At or below variant threshold</small></div><div className="metric"><div className="metatop"><span>INVENTORY COST</span><i><Package size={17}/></i></div><strong>{money(inventoryValue)}</strong><small>Current provisional cost basis</small></div></div>
+    <section className="panel catalogue"><div className="panelhead"><div><h2>Product catalogue</h2><p>Search by product, brand, category, SKU, size or colour.</p></div><div className="search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search catalogue"/></div></div>
+      {loading?<p className="pcr-empty">Loading products from the database…</p>:visible.length===0?<p className="pcr-empty">{products.length===0?"No products yet. Add the first product and its variants.":"No matching products."}</p>:<div className="tablewrap"><table><thead><tr><th>PRODUCT</th><th>SKU / VARIANT</th><th>COST</th><th>SELLING</th><th>SELLABLE STOCK</th><th>STATUS</th></tr></thead><tbody>{visible.flatMap(p=>p.product_variants.filter(v=>v.is_active).map(v=>{const qty=v.stock_movements.filter(m=>m.quality==="sellable").reduce((a,m)=>a+m.quantity_delta,0);return <tr key={v.id}><td><b>{p.name}</b><small className="muted">{p.brand||"No brand"} · {p.product_categories?.name||"Uncategorised"}</small></td><td><b>{v.sku}</b><small className="muted">{[v.size,v.colour].filter(Boolean).join(" / ")||"Standard"}</small></td><td>{money(Number(v.purchase_cost))}</td><td><b>{money(Number(v.selling_price))}</b></td><td>{qty}</td><td><span className={qty<=0?"status red":qty<=v.low_stock_threshold?"status amber":"status green"}>{qty<=0?"Out of stock":qty<=v.low_stock_threshold?"Low stock":"In stock"}</span></td></tr>}))}</tbody></table></div>}
+    </section>
+    {showForm&&<div className="overlay" onClick={()=>!saving&&resetForm()}><div className="modal product-modal" onClick={e=>e.stopPropagation()}><div className="panelhead"><div><h2>Add product</h2><p>One product can have multiple size / colour SKUs.</p></div><button className="close" type="button" onClick={resetForm} disabled={saving}><X/></button></div>
+      <form onSubmit={saveProduct}>
+        <div className="product-form-grid"><label>Product name *<input required maxLength={160} value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Premium Cotton Shirt"/></label><label>Brand<input maxLength={100} value={brand} onChange={e=>setBrand(e.target.value)} placeholder="Brand name"/></label><label>Category<select value={categoryId} onChange={e=>setCategoryId(e.target.value)}><option value="">Choose category</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>Material<input maxLength={100} value={material} onChange={e=>setMaterial(e.target.value)} placeholder="Cotton, denim, etc."/></label><label>Fit<input maxLength={100} value={fit} onChange={e=>setFit(e.target.value)} placeholder="Regular, slim, relaxed…"/></label></div>
+        <label className="product-description">Description<textarea rows={2} maxLength={2000} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Optional product details"/></label>
+        <div className="variant-heading"><b>Variants & pricing</b><button type="button" className="filter" onClick={()=>setVariants(old=>[...old,emptyVariant()])}><Plus size={13}/> Add variant</button></div>
+        {variants.map((v,i)=><div className="variant-row" key={i}><div className="variant-title"><b>Variant {i+1}</b>{variants.length>1&&<button type="button" onClick={()=>setVariants(old=>old.filter((_,j)=>j!==i))} aria-label="Remove variant"><X size={14}/></button>}</div><div className="variant-fields"><label>SKU *<input required value={v.sku} onChange={e=>updateVariant(i,"sku",e.target.value)} placeholder="PCR-SH-001-M"/></label><label>Size<input value={v.size} onChange={e=>updateVariant(i,"size",e.target.value)} placeholder="M / 32 / XL"/></label><label>Colour<input value={v.colour} onChange={e=>updateVariant(i,"colour",e.target.value)} placeholder="Black"/></label><label>Purchase cost ₹ *<input required type="number" min="0" step="0.01" value={v.purchase_cost} onChange={e=>updateVariant(i,"purchase_cost",e.target.value)}/></label><label>Selling price ₹ *<input required type="number" min="0.01" step="0.01" value={v.selling_price} onChange={e=>updateVariant(i,"selling_price",e.target.value)}/></label><label>Supplier MRP ₹<input type="number" min="0" step="0.01" value={v.supplier_mrp} onChange={e=>updateVariant(i,"supplier_mrp",e.target.value)}/></label><label>Low stock alert<input required type="number" min="0" step="1" value={v.low_stock_threshold} onChange={e=>updateVariant(i,"low_stock_threshold",e.target.value)}/></label></div></div>)}
+        <p className="stock-policy">No stock is added when a product is created. Physical stock enters the system only through an approved goods receipt or opening-stock process, preserving the stock movement history.</p>
+        <div className="actions"><button type="button" className="filter" onClick={resetForm} disabled={saving}>Cancel</button><button type="submit" className="goldbtn" disabled={saving}>{saving?"Saving…":"Save product & variants"}</button></div>
+      </form>
+    </div></div>}
+  </div>;
+}
