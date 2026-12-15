@@ -81,3 +81,29 @@
 .sales-checkout{width:100%;justify-content:center;padding:12px}
 @media(max-width:900px){.sales-layout{grid-template-columns:1fr}}
 @media(max-width:560px){.sales-products{grid-template-columns:1fr}}
+
+
+/* Customer returns and exchanges */
+.returns-page{width:100%}
+.return-panel{margin:0 0 16px}
+.return-panel>.panelhead{margin-bottom:14px}
+.return-form label,.return-grid label{display:block;font-size:10px;font-weight:700;color:#555;margin:8px 0}
+.return-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:end}
+.return-grid input,.return-grid select,.return-notes input{display:block;width:100%;padding:10px;border:1px solid #e5e4de;border-radius:6px;margin-top:6px;background:#fff;color:#333;font-size:11px}
+.return-grid input:focus,.return-grid select:focus,.return-notes input:focus{outline:0;border-color:#b49351;box-shadow:0 0 0 3px #b4935118}
+.return-generate{display:block;margin-top:7px}
+.return-items{border:1px solid #eceae3;border-radius:8px;padding:12px;margin:12px 0}
+.return-items .variant-heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
+.return-items .variant-heading b{font-size:11px}
+.return-items .variant-heading span{font-size:9px;color:#999}
+.return-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #f0efeb}
+.return-item>div:first-child{min-width:0}
+.return-item b,.return-item small{display:block}
+.return-item b{font-size:10px;color:#333}
+.return-item small{font-size:9px;color:#999;margin-top:4px}
+.return-item>div:last-child{display:flex;align-items:center;gap:10px;flex:0 0 145px;justify-content:flex-end}
+.return-item input{width:65px;padding:8px;border:1px solid #e5e4de;border-radius:5px;font-size:11px;color:#333}
+.return-policy{font-size:9px;line-height:1.65;color:#766744;background:#f8f5ed;border:1px solid #eee5d2;border-radius:6px;padding:10px;margin:12px 0}
+.return-notes{display:block;font-size:10px;font-weight:700;color:#555;margin:10px 0}
+.return-link-button{align-self:end}
+@media(max-width:720px){.return-grid{grid-template-columns:1fr}.return-item>div:last-child{flex-basis:120px}.return-item{align-items:flex-start}}
