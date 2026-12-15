@@ -20,7 +20,7 @@ Development foundation: login-only authentication, owner-managed staff provision
 2. Products, categories, variants, SKU generation, stock ledger and ageing batches.
 3. Suppliers, purchase orders, atomic goods receipts and weighted-average inventory costing. Supplier returns and supplier bill/payment reconciliation remain follow-up work.
 4. Inventory quality transfers, physical stock counts and Owner-approved adjustments.
-5. POS, invoices, payments, customer profiles, returns and exchanges.
+5. POS, invoices, payments, customer profiles, returns and exchange-credit tracking.
 6. Expenses, double-entry accounting records, dashboard and reports.
 7. Online storefront, OTP checkout, payment verification and shared inventory.
 8. Delivery, COD reconciliation and customer returns.
@@ -89,3 +89,15 @@ See `.env.example` for placeholder environment variable names. Never commit real
 - In-store payment methods currently supported: cash, physical UPI received at the shop, and card. Online gateway UPI and COD are intentionally not represented as in-store tender types.
 - The first POS screen supports one payment method per invoice. Split tender, invoice printing/PDF, barcode scanning, tax configuration, customer master integration, sales returns/refunds and online orders are not yet implemented.
 - Apply `0005_pos_sales.sql` only after 0001–0004 and only in Development after reviewing it. Do not use real transactions before runtime testing.
+
+
+## Customer returns and exchange-credit tracking (Development)
+
+- Apply \`0006_customer_returns_exchanges.sql\` only after migrations 0001–0005 and only in Development. Do not apply it to Production.
+- Returns must reference an original in-store invoice and its exact sale-item rows. The database prevents returning more units than were sold, including quantities already returned in earlier transactions.
+- Invoice-level discounts are allocated proportionally to original sale lines when calculating the return value. Original sale and item snapshots remain unchanged.
+- Every returned garment is posted to the Inspection quality bucket with a linked \`customer_return\` stock movement. Staff must use Inventory → Quality Transfer after inspection to move it to Sellable or Damaged.
+- Refunds are recorded against the original invoice and support cash, physical UPI and card. Return records, line quantities, refund records and stock movements are written in one database transaction.
+- Exchange returns create a tracked exchange-credit record and can be linked to a completed replacement invoice. **The current phase does not automatically deduct exchange credit from the replacement invoice or settle a cash/UPI/card difference.** This is a traceable exchange workflow foundation, not a completed exchange settlement ledger.
+- Direct browser writes to return tables and stock movements are blocked. Only Owner, Manager and Sales roles can process returns and link replacement invoices.
+- End-to-end testing with authenticated test staff, invoices, partial returns, full returns, repeat-return prevention, refund records and Inspection stock is required before live use.
