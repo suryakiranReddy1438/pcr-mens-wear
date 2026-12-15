@@ -4,7 +4,7 @@ import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import { money } from "../data";
 
 type SaleItem = { id:string; sku_snapshot:string; product_name_snapshot:string; size_snapshot:string|null; colour_snapshot:string|null; quantity:number; unit_price:number; line_total:number };
-type Sale = { id:string; invoice_number:string; customer_name:string|null; total_amount:number; status:string; sold_at:string; sale_items:SaleItem[] };
+type Sale = { id:string; invoice_number:string; customer_name:string|null; total_amount:number; status:string; channel:string; sold_at:string; sale_items:SaleItem[] };
 type ReturnRecord = { id:string; return_number:string; original_sale_id:string; return_type:string; refund_amount:number; exchange_credit_amount:number; status:string; replacement_sale_id:string|null; processed_at:string };
 type ReturnQty = { sale_item_id:string; quantity:number };
 
@@ -26,14 +26,13 @@ export default function ReturnsManagement({currentRole}:{currentRole:string}) {
  const [message,setMessage]=useState("");
  const canProcess=["owner","manager","sales"].includes(currentRole);
  const selectedSale=sales.find(s=>s.id===saleId);
- const completedSales=sales.filter(s=>s.status==="completed" && s.channel!=="online");
  const pendingExchanges=returns.filter(r=>r.return_type==="exchange" && r.status==="exchange_pending");
 
  async function load(){
   if(!supabase){setLoading(false);return;}
   setLoading(true);
   const [s,r,i]=await Promise.all([
-   supabase.from("sales").select("id,invoice_number,customer_name,total_amount,status,sold_at,sale_items(id,sku_snapshot,product_name_snapshot,size_snapshot,colour_snapshot,quantity,unit_price,line_total)").order("sold_at",{ascending:false}).limit(200),
+   supabase.from("sales").select("id,invoice_number,customer_name,total_amount,status,channel,sold_at,sale_items(id,sku_snapshot,product_name_snapshot,size_snapshot,colour_snapshot,quantity,unit_price,line_total)").order("sold_at",{ascending:false}).limit(200),
    supabase.from("customer_returns").select("id,return_number,original_sale_id,return_type,refund_amount,exchange_credit_amount,status,replacement_sale_id,processed_at").order("processed_at",{ascending:false}).limit(100),
    supabase.from("customer_return_items").select("sale_item_id,quantity")
   ]);
@@ -47,7 +46,7 @@ export default function ReturnsManagement({currentRole}:{currentRole:string}) {
   const already=returned.filter(x=>x.sale_item_id===item.id).reduce((n,x)=>n+x.quantity,0);
   return {...item,remaining:Math.max(0,item.quantity-already)};
  })??[],[selectedSale,returned]);
- const pendingSaleChoices=sales.filter(s=>s.status==="completed" && s.id!==returns.find(r=>r.id===linkReturn)?.original_sale_id);
+ const pendingSaleChoices=sales.filter(s=>s.channel==="in_store"&&s.status==="completed" && s.id!==returns.find(r=>r.id===linkReturn)?.original_sale_id);
 
  function newReturnNumber(){return "PCR-RET-"+Date.now().toString().slice(-8);}
  async function submitReturn(e:React.FormEvent<HTMLFormElement>){
@@ -91,10 +90,10 @@ export default function ReturnsManagement({currentRole}:{currentRole:string}) {
    <div className="panelhead"><div><h2>Process a customer return</h2><p>Find the original invoice, choose items and quantities, then record refund or exchange credit.</p></div></div>
    {!canProcess?<p className="pcr-empty">Your role does not have permission to process customer returns.</p>:<form className="return-form" onSubmit={submitReturn}>
     <div className="return-grid">
-     <label>Original invoice<select required value={saleId} onChange={e=>{setSaleId(e.target.value);setQuantities({});}}><option value="">Select invoice</option>{sales.filter(s=>s.status!=="cancelled"&&s.sale_items?.length).map(s=><option key={s.id} value={s.id}>{s.invoice_number} · {new Date(s.sold_at).toLocaleDateString()} · {money(Number(s.total_amount))} · {s.status}</option>)}</select></label>
+     <label>Original invoice<select required value={saleId} onChange={e=>{setSaleId(e.target.value);setQuantities({});}}><option value="">Select invoice</option>{sales.filter(s=>s.channel==="in_store"&&s.status!=="cancelled"&&s.sale_items?.length).map(s=><option key={s.id} value={s.id}>{s.invoice_number} · {new Date(s.sold_at).toLocaleDateString()} · {money(Number(s.total_amount))} · {s.status}</option>)}</select></label>
      <label>Return number<input required value={returnNumber} onChange={e=>setReturnNumber(e.target.value)} placeholder="PCR-RET-0001"/><button type="button" className="link return-generate" onClick={()=>setReturnNumber(newReturnNumber())}>Generate number</button></label>
      <label>Transaction type<select value={returnType} onChange={e=>setReturnType(e.target.value)}><option value="refund">Return & refund</option><option value="exchange">Exchange credit</option></select></label>
-     {returnType==="refund"?<label>Refund method<select value={refundMethod} onChange={e=>setRefundMethod(e.target.value)}><option value="cash">Cash</option><option value="physical_upi">UPI at store</option><option value="card">Card</option></select></label>:<div className="return-policy">Exchange credit is recorded against the original invoice. A completed replacement invoice must be linked below.</div>}
+     {returnType==="refund"?<label>Refund method<select value={refundMethod} onChange={e=>setRefundMethod(e.target.value)}><option value="cash">Cash</option><option value="physical_upi">UPI at store</option><option value="card">Card</option></select></label>:<div className="return-policy">Exchange credit is tracked against the original invoice. Linking the replacement invoice is an audit reference; automatic credit deduction and settlement of any difference are not yet implemented.</div>}
     </div>
     {selectedSale&&<div className="return-items"><div className="variant-heading"><b>Items on {selectedSale.invoice_number}</b><span>Enter quantities to return</span></div>
      {selectedReturnable.map(item=><div className="return-item" key={item.id}><div><b>{item.product_name_snapshot}</b><small>{item.sku_snapshot} · {[item.size_snapshot,item.colour_snapshot].filter(Boolean).join(" / ")||"Standard"} · Sold {item.quantity} · Remaining {item.remaining}</small></div><div><small>{money(Number(item.unit_price))}/unit</small><input aria-label={"Return quantity for "+item.sku_snapshot} type="number" min="0" max={item.remaining} value={quantities[item.id]??0} disabled={item.remaining===0} onChange={e=>setQuantities(old=>({...old,[item.id]:Math.max(0,Math.min(item.remaining,Number(e.target.value)||0))}))}/></div></div>)}
