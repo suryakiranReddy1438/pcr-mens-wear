@@ -248,3 +248,95 @@ $$;
 
 revoke all on function public.post_goods_receipt(uuid) from public;
 grant execute on function public.post_goods_receipt(uuid) to authenticated;
+
+-- Create and post a receipt in one transaction. The browser never writes stock movements.
+create or replace function public.create_and_post_goods_receipt(
+  p_purchase_order_id uuid,
+  p_receipt_number text,
+  p_supplier_invoice_number text,
+  p_received_date date,
+  p_lines jsonb
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_role public.staff_role;
+  v_po public.purchase_orders%rowtype;
+  v_receipt_id uuid;
+  v_line jsonb;
+  v_po_item public.purchase_order_items%rowtype;
+  v_count integer := 0;
+  v_post_result jsonb;
+begin
+  select role into v_role from public.staff_profiles
+  where user_id = auth.uid() and is_active = true;
+  if v_role is null or v_role not in ('owner','manager','stock') then
+    raise exception 'You do not have permission to receive stock.';
+  end if;
+
+  select * into v_po from public.purchase_orders
+  where id = p_purchase_order_id for update;
+  if not found then raise exception 'Purchase order not found.'; end if;
+  if v_po.status not in ('ordered','partially_received') then
+    raise exception 'Only an ordered or partially received purchase order can receive stock.';
+  end if;
+  if p_receipt_number is null or length(trim(p_receipt_number)) = 0 then
+    raise exception 'Receipt number is required.';
+  end if;
+  if jsonb_typeof(p_lines) <> 'array' or jsonb_array_length(p_lines) = 0 then
+    raise exception 'Add at least one accepted item to this receipt.';
+  end if;
+
+  insert into public.goods_receipts(
+    receipt_number, purchase_order_id, supplier_invoice_number,
+    received_date, status, received_by
+  ) values (
+    trim(p_receipt_number), p_purchase_order_id,
+    nullif(trim(coalesce(p_supplier_invoice_number,'')), ''),
+    coalesce(p_received_date, current_date), 'draft', auth.uid()
+  ) returning id into v_receipt_id;
+
+  for v_line in select value from jsonb_array_elements(p_lines)
+  loop
+    select * into v_po_item from public.purchase_order_items
+    where id = (v_line->>'purchase_order_item_id')::uuid
+      and purchase_order_id = p_purchase_order_id
+    for update;
+    if not found then raise exception 'A receipt line does not belong to this purchase order.'; end if;
+
+    if coalesce((v_line->>'accepted_quantity')::integer,0) <= 0 then
+      raise exception 'Accepted quantity must be greater than zero.';
+    end if;
+    if (v_line->>'accepted_quantity')::integer > (v_po_item.ordered_quantity - v_po_item.received_quantity) then
+      raise exception 'Accepted quantity exceeds the remaining quantity for SKU line %.', v_po_item.id;
+    end if;
+    if coalesce(v_line->>'quality','sellable') not in ('sellable','inspection','damaged') then
+      raise exception 'Invalid received stock quality.';
+    end if;
+    if coalesce((v_line->>'unit_cost')::numeric, -1) < 0 then
+      raise exception 'Unit cost must be zero or greater.';
+    end if;
+
+    insert into public.goods_receipt_items(
+      goods_receipt_id, purchase_order_item_id, variant_id,
+      accepted_quantity, quality, unit_cost
+    ) values (
+      v_receipt_id, v_po_item.id, v_po_item.variant_id,
+      (v_line->>'accepted_quantity')::integer,
+      coalesce(v_line->>'quality','sellable')::public.stock_quality,
+      (v_line->>'unit_cost')::numeric
+    );
+    v_count := v_count + 1;
+  end loop;
+
+  v_post_result := public.post_goods_receipt(v_receipt_id);
+  return v_post_result || jsonb_build_object('receipt_number', trim(p_receipt_number));
+end;
+$$;
+
+revoke all on function public.create_and_post_goods_receipt(uuid,text,text,date,jsonb) from public;
+grant execute on function public.create_and_post_goods_receipt(uuid,text,text,date,jsonb) to authenticated;
+revoke insert on public.goods_receipts, public.goods_receipt_items from authenticated;
