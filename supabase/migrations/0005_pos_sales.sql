@@ -77,6 +77,9 @@ begin
  for v_line in select value from jsonb_array_elements(p_lines) order by (value->>'variant_id') loop
    select * into v_variant from public.product_variants where id=(v_line->>'variant_id')::uuid and is_active=true for update;
    if not found then raise exception 'A selected product variant is unavailable.'; end if;
+   if not exists (select 1 from public.products where id = v_variant.product_id and is_active = true) then
+     raise exception 'A selected product is inactive and cannot be sold.';
+   end if;
    v_qty:=(v_line->>'quantity')::integer;
    if v_qty is null or v_qty<=0 then raise exception 'Sale quantity must be a positive whole number.'; end if;
    v_price:=coalesce((v_line->>'unit_price')::numeric,v_variant.selling_price);
