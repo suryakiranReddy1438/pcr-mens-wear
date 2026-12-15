@@ -88,15 +88,13 @@ export default function PurchasesManagement({ currentRole }: { currentRole: stri
     if(new Set(lines.map(l=>l.variant_id)).size!==lines.length){setMessage("A variant can appear only once in a purchase order. Combine its quantity into one line.");return;}
     setSaving(true);setMessage("");
     const poNumber=makeNumber("PCR-PO");
-    const {data:po,error:poError}=await supabase.from("purchase_orders").insert({po_number:poNumber,supplier_id:supplierId,expected_date:expectedDate||null,status:"draft",notes:poNotes.trim()||null,created_by:(await supabase.auth.getUser()).data.user?.id??null}).select("id").single();
-    if(poError||!po){setMessage("Purchase order could not be created: "+(poError?.message??"Unknown error"));setSaving(false);return;}
-    const {error:itemError}=await supabase.from("purchase_order_items").insert(lines.map(l=>({...l,purchase_order_id:po.id,received_quantity:0})));
-    if(itemError){await supabase.from("purchase_orders").delete().eq("id",po.id);setMessage("Purchase order lines could not be saved; the draft header was rolled back. "+itemError.message);setSaving(false);return;}
-    const {error:statusError}=await supabase.from("purchase_orders").update({status:"ordered"}).eq("id",po.id);
-    if(statusError){setMessage("Order saved as draft but could not be marked ordered: "+statusError.message);}
-    else setMessage(`Purchase order ${poNumber} created. No stock has been added yet.`);
+    const {error}=await supabase.rpc("create_purchase_order",{
+      p_po_number:poNumber,p_supplier_id:supplierId,p_expected_date:expectedDate||null,
+      p_notes:poNotes.trim()||null,p_lines:lines
+    });
+    if(error){setMessage("Purchase order could not be created: "+error.message);setSaving(false);return;}
     setSupplierId("");setExpectedDate("");setPoNotes("");setDraftLines([{variant_id:"",quantity:"1",unit_cost:""}]);setShowOrder(false);
-    await load();setMessage(statusError?"Purchase order was saved as a draft, but could not be marked ordered: "+statusError.message:`Purchase order ${poNumber} created. No stock has been added yet.`);setSaving(false);
+    await load();setMessage(`Purchase order ${poNumber} created. No stock has been added yet.`);setSaving(false);
   }
 
   function openReceive(po:PurchaseOrder){
