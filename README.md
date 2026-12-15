@@ -42,3 +42,18 @@ Phase 0 starter UI: responsive black, ivory and gold dashboard; sample overview;
 No GST return filing, e-invoice/e-way bill government API, MCA/ROC filing, manufacturing, multi-tenant SaaS or subscription billing.
 
 See `.env.example` for placeholder environment variable names. Never commit real credentials.
+## Authentication setup (Development)
+
+- Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the local environment or deployment environment. The publishable/anon key is designed for browser use; never place a service-role key in frontend variables.
+- Staff sign-in uses Supabase email/password authentication. Public self-registration is intentionally not exposed in the app.
+- The database trigger creates a new staff profile with the `sales` role by default.
+- Create the first Owner login from Supabase Dashboard → Authentication → Users → Add user. Use an email controlled by the business.
+- After that user exists, copy its UUID from Authentication → Users and run this one-time bootstrap in the Development SQL Editor, replacing the placeholder:
+  ```sql
+  update public.staff_profiles
+  set role = 'owner', is_active = true
+  where user_id = 'REPLACE_WITH_OWNER_AUTH_USER_UUID';
+  ```
+- Confirm exactly one row was updated. Sign in to the app with that account. Do not share the password or service-role key.
+- Later staff accounts should be created by the Owner through a controlled staff-management workflow; do not promote users by changing browser-side metadata.
+- The current dashboard still contains sample/temporary UI data. Authentication is the first connected layer; product persistence and role-specific module permissions are separate follow-up work.
