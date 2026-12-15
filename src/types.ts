@@ -1,0 +1,1 @@
+export type Product={id:string;name:string;category:string;sku:string;variant:string;cost:number;price:number;stock:number};export type Section='Overview'|'Products'|'Sales'|'Purchases'|'Customers'|'Reports'|'Settings';
