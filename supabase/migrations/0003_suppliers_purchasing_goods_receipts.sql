@@ -247,7 +247,7 @@ end;
 $$;
 
 revoke all on function public.post_goods_receipt(uuid) from public;
-grant execute on function public.post_goods_receipt(uuid) to authenticated;
+revoke execute on function public.post_goods_receipt(uuid) from authenticated;
 
 -- Create and post a receipt in one transaction. The browser never writes stock movements.
 create or replace function public.create_and_post_goods_receipt(
@@ -286,7 +286,7 @@ begin
   if p_receipt_number is null or length(trim(p_receipt_number)) = 0 then
     raise exception 'Receipt number is required.';
   end if;
-  if jsonb_typeof(p_lines) <> 'array' or jsonb_array_length(p_lines) = 0 then
+  if p_lines is null or jsonb_typeof(p_lines) <> 'array' or jsonb_array_length(p_lines) = 0 then
     raise exception 'Add at least one accepted item to this receipt.';
   end if;
 
