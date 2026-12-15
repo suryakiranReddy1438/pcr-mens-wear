@@ -72,6 +72,7 @@ begin
  if exists (select 1 from jsonb_array_elements(p_lines) x group by x->>'variant_id' having count(*)>1) then raise exception 'Each variant must appear only once in the bill.'; end if;
  if p_payments is null or jsonb_typeof(p_payments)<>'array' or jsonb_array_length(p_payments)=0 then raise exception 'Record at least one payment.'; end if;
  if p_discount_amount is null or p_discount_amount<0 then raise exception 'Discount cannot be negative.'; end if;
+ if v_role='sales' and p_discount_amount>0 then raise exception 'Only Owner or Manager can apply an invoice discount.'; end if;
  -- Lock variants in stable UUID order to prevent overselling and deadlocks.
  for v_line in select value from jsonb_array_elements(p_lines) order by (value->>'variant_id') loop
    select * into v_variant from public.product_variants where id=(v_line->>'variant_id')::uuid and is_active=true for update;
@@ -80,6 +81,7 @@ begin
    if v_qty is null or v_qty<=0 then raise exception 'Sale quantity must be a positive whole number.'; end if;
    v_price:=coalesce((v_line->>'unit_price')::numeric,v_variant.selling_price);
    if v_price<0 then raise exception 'Sale price cannot be negative.'; end if;
+   if v_price<>v_variant.selling_price then raise exception 'Sale price must match the approved variant selling price. Update the catalogue price first.'; end if;
    select coalesce(sum(quantity_delta),0)::integer into v_available from public.stock_movements where variant_id=v_variant.id and quality='sellable';
    if v_available<v_qty then raise exception 'Insufficient sellable stock for SKU %; available %.',v_variant.sku,v_available; end if;
    v_subtotal:=v_subtotal+v_qty*v_price;
