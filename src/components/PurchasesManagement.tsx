@@ -67,7 +67,7 @@ export default function PurchasesManagement({ currentRole }: { currentRole: stri
     setSaving(true);setMessage("");
     const {error}=await supabase.from("suppliers").insert({name:supplierName.trim(),contact_person:contactPerson.trim()||null,phone:phone.trim()||null,email:email.trim()||null,gstin:gstin.trim().toUpperCase()||null,address:address.trim()||null,notes:supplierNotes.trim()||null});
     if(error)setMessage("Supplier could not be saved: "+error.message);
-    else{setSupplierName("");setContactPerson("");setPhone("");setEmail("");setGstin("");setAddress("");setSupplierNotes("");setShowSupplier(false);setMessage("Supplier saved.");await load();}
+    else{setSupplierName("");setContactPerson("");setPhone("");setEmail("");setGstin("");setAddress("");setSupplierNotes("");setShowSupplier(false);await load();setMessage("Supplier saved.");}
     setSaving(false);
   }
 
@@ -96,7 +96,7 @@ export default function PurchasesManagement({ currentRole }: { currentRole: stri
     if(statusError){setMessage("Order saved as draft but could not be marked ordered: "+statusError.message);}
     else setMessage(`Purchase order ${poNumber} created. No stock has been added yet.`);
     setSupplierId("");setExpectedDate("");setPoNotes("");setDraftLines([{variant_id:"",quantity:"1",unit_cost:""}]);setShowOrder(false);
-    await load();setSaving(false);
+    await load();if(!statusError)setMessage(`Purchase order ${poNumber} created. No stock has been added yet.`);setSaving(false);
   }
 
   function openReceive(po:PurchaseOrder){
@@ -127,7 +127,7 @@ export default function PurchasesManagement({ currentRole }: { currentRole: stri
       p_supplier_invoice_number:invoiceNumber.trim()||null,p_received_date:receivedDate,p_lines:lines
     });
     if(error){setMessage("Goods receipt was not posted. No stock was added. "+error.message);}
-    else{setMessage(`Goods receipt ${receiptNumber} posted successfully. ${data?.posted_lines??lines.length} line(s) added to the stock ledger.`);setReceiving(null);await load();}
+    else{setReceiving(null);await load();setMessage(`Goods receipt ${receiptNumber} posted successfully. ${data?.posted_lines??lines.length} line(s) added to the stock ledger.`);}
     setSaving(false);
   }
 
