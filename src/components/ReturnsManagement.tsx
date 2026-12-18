@@ -60,7 +60,7 @@ export default function ReturnsManagement({currentRole}:{currentRole:string}) {
   else{
    setMessage(returnType==="refund"
     ?"Return "+data.return_number+" completed. Refund "+money(Number(data.refund_amount))+". Returned garments are in Inspection."
-    :"Exchange "+data.return_number+" recorded. Exchange credit "+money(Number(data.exchange_credit_amount))+". Returned garments are in Inspection; link the replacement invoice below.");
+    :"Exchange "+data.return_number+" recorded. Exchange credit "+money(Number(data.exchange_credit_amount))+". Returned garments are in Inspection; complete the replacement through Sales & Billing.");
    setReturnNumber("");setQuantities({});setNotes("");setReference("");setSaleId("");
    await load();
   }
