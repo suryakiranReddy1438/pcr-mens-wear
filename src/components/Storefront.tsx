@@ -69,7 +69,7 @@ export default function Storefront() {
   return <div className="shop-site">
     <div className="shop-topline">A LITTLE MORE STYLE. A LOT MORE YOU. <span>LOCAL STORE · MUDINEPALLI</span></div>
     <header className="shop-header">
-      <a className="shop-brand" href="/" aria-label="PCR Mens Wear home"><span className="shop-brand-mark">P</span><span>PCR <b>MENS WEAR</b><small>EVERYDAY STYLE, REFINED.</small></span></a>
+      <a className="shop-brand" href="/" aria-label="PCR Mens Wear home"><img src="/pcr-logo.webp" alt="PCR Mens Wear logo" style={{ width: 58, height: 58, objectFit: "contain", borderRadius: 6 }} /><span>PCR <b>MENS WEAR</b><small>EVERYDAY STYLE, REFINED.</small></span></a>
       <nav className="shop-nav"><a href="#collection">SHOP COLLECTION</a><a href="#about">OUR STORE</a></nav>
       <a className="shop-admin-link" href="/admin"><Store size={16}/> Staff login</a>
     </header>
@@ -106,6 +106,6 @@ export default function Storefront() {
 
       <section className="shop-about" id="about"><span className="shop-eyebrow">YOUR LOCAL MENSWEAR STORE</span><h2>Good style.<br/><em>Right around the corner.</em></h2><p>Visit PCR Mens Wear in Mudinepalli, Andhra Pradesh, or explore our growing collection online.</p><div><MapPin size={17}/> Mudinepalli, Andhra Pradesh</div></section>
     </main>
-    <footer className="shop-footer"><a className="shop-brand" href="/"><span className="shop-brand-mark">P</span><span>PCR <b>MENS WEAR</b><small>EVERYDAY STYLE, REFINED.</small></span></a><span>© {new Date().getFullYear()} PCR Mens Wear</span><a href="/admin">Staff access</a></footer>
+    <footer className="shop-footer"><a className="shop-brand" href="/" aria-label="PCR Mens Wear home"><img src="/pcr-logo.webp" alt="PCR Mens Wear logo" style={{ width: 48, height: 48, objectFit: "contain", borderRadius: 6 }} /><span>PCR <b>MENS WEAR</b><small>EVERYDAY STYLE, REFINED.</small></span></a><span>© {new Date().getFullYear()} PCR Mens Wear</span><a href="/admin">Staff access</a></footer>
   </div>;
 }
