@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Instagram, MapPin, Search, ShieldCheck, ShoppingBag, Store } from 'lucide-react';
+import { ArrowRight, MapPin, Search, ShieldCheck, ShoppingBag, Store } from 'lucide-react';
 import { money } from '../data';
 import { supabase } from '../lib/supabase';
 
