@@ -48,7 +48,6 @@ as $$
   where p.is_active = true
     and p.is_published = true
     and v.is_active = true
-    and coalesce(stock.available_qty, 0) > 0
     and (c.id is null or c.is_active = true)
   order by p.name, v.size, v.colour;
 $$;
