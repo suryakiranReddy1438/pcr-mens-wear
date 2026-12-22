@@ -235,3 +235,37 @@ input::placeholder, textarea::placeholder { color: #77796f; opacity: 1; }
   .overlay { overflow-y: auto; align-items: start; }
   .purchase-modal, .product-modal, .inventory-modal { max-height: calc(100dvh - 32px); }
 }
+
+
+/* Consistent readable notification messages across all modules. */
+.toast,
+.staff-success,
+.auth-error,
+.auth-message,
+.product-message {
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 500;
+}
+.toast {
+  padding: 14px 19px;
+  max-width: min(440px, calc(100vw - 40px));
+  border: 1px solid #484a41;
+  box-shadow: 0 8px 26px #17191426;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 780px) {
+  .toast,
+  .staff-success,
+  .auth-error,
+  .auth-message,
+  .product-message {
+    font-size: 13px;
+  }
+  .toast {
+    right: 16px;
+    bottom: 16px;
+    max-width: calc(100vw - 32px);
+    padding: 13px 16px;
+  }
+}
