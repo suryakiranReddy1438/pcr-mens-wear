@@ -165,3 +165,73 @@
 /* Keep entered text and placeholders distinguishable in all form controls. */
 input, textarea, select { color: #252620; }
 input::placeholder, textarea::placeholder { color: #77796f; opacity: 1; }
+
+
+/* Second desktop pass: module-specific forms and dialogs, including Add Supplier. */
+@media (min-width: 781px) {
+  .purchase-form-panel { padding: 24px 26px; }
+  .purchase-form-panel .panelhead h2,
+  .purchase-modal .panelhead h2 { font-size: 18px; color: #252620; }
+  .purchase-form-panel .panelhead p,
+  .purchase-modal .panelhead p { font-size: 13px; color: #62645b; line-height: 1.5; }
+  .purchase-form-grid { gap: 2px 22px; }
+  .purchase-form-grid label,
+  .purchase-modal label { color: #34362f; font-size: 13px; line-height: 1.45; margin: 13px 0; }
+  .purchase-form-grid input,
+  .purchase-form-grid textarea,
+  .purchase-modal input,
+  .purchase-modal select,
+  .purchase-modal textarea {
+    padding: 12px 13px;
+    margin-top: 8px;
+    min-height: 44px;
+    font-size: 14px;
+    color: #252620;
+    border-color: #d7d7ce;
+    border-radius: 7px;
+  }
+  .purchase-form-grid textarea,
+  .purchase-modal textarea { min-height: 76px; }
+  .purchase-buttons { margin-top: 14px; }
+  .purchase-buttons .filter,
+  .purchase-buttons .goldbtn,
+  .purchase-modal .actions .filter,
+  .purchase-modal .actions .goldbtn { min-height: 44px; padding: 11px 17px; font-size: 13px; }
+  .purchase-modal {
+    width: min(900px, calc(100vw - 72px));
+    max-height: calc(100dvh - 56px);
+    padding: 28px;
+    overflow: auto;
+  }
+  .purchase-modal .panelhead { position: sticky; top: -28px; z-index: 2; background: #fff; padding: 8px 0 12px; }
+  .purchase-modal .variant-heading { font-size: 14px; }
+  .purchase-modal .variant-title { font-size: 13px; }
+  .purchase-line-grid { gap: 0 14px; }
+  .purchase-summary .metatop { font-size: 11px; }
+  .purchase-summary .metric>small { font-size: 12px; }
+  .purchases-page .pcr-empty { color: #62645b; font-size: 13px; }
+  .purchases-page .tablewrap th { font-size: 11px; }
+  .purchases-page .tablewrap td { font-size: 13px; }
+  .purchases-page .tablewrap td small.muted { font-size: 11px; }
+  .inventory-modal label,
+  .return-form label,
+  .return-grid label,
+  .staff-form label,
+  .sales-cart form>label { color: #34362f; font-size: 13px; }
+  .inventory-modal input,
+  .inventory-modal select,
+  .return-grid input,
+  .return-grid select,
+  .staff-form input,
+  .staff-form select,
+  .sales-cart input,
+  .sales-cart select { font-size: 14px; min-height: 44px; padding: 11px 12px; color: #252620; }
+  .product-modal label { color: #34362f; font-size: 13px; }
+  .product-modal input,
+  .product-modal select,
+  .product-modal textarea { font-size: 14px; min-height: 44px; padding: 11px 12px; color: #252620; }
+}
+@media (min-width: 781px) and (max-height: 760px) {
+  .overlay { overflow-y: auto; align-items: start; }
+  .purchase-modal, .product-modal, .inventory-modal { max-height: calc(100dvh - 32px); }
+}
