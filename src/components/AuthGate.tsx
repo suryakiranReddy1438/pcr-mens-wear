@@ -34,13 +34,15 @@ export default function AuthGate({ children }: { children: (profile: StaffProfil
     return () => { mounted = false; listener.subscription.unsubscribe(); };
   }, []);
 
+  const userId = session?.user.id;
+
   useEffect(() => {
-    if (!supabase || !session) { setProfile(null); return; }
+    if (!supabase || !userId) { setProfile(null); return; }
     let mounted = true;
     setLoading(true);
     supabase.from('staff_profiles')
       .select('display_name, role, is_active')
-      .eq('user_id', session.user.id)
+      .eq('user_id', userId)
       .single()
       .then(({ data, error: profileError }) => {
         if (!mounted) return;
@@ -57,7 +59,7 @@ export default function AuthGate({ children }: { children: (profile: StaffProfil
         setLoading(false);
       });
     return () => { mounted = false; };
-  }, [session]);
+  }, [userId]);
 
   async function signIn(event: FormEvent) {
     event.preventDefault();
