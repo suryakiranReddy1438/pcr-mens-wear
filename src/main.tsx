@@ -6,7 +6,7 @@ import Storefront from './components/Storefront';
 import './styles.css';
 
 function Root() {
-  const path = window.location.pathname.replace(/\\/+$/, '') || '/';
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
   if (path !== '/admin') return <Storefront />;
   return <AuthGate>
     {(profile, onSignOut) => (
