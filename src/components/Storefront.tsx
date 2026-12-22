@@ -14,7 +14,7 @@ type CatalogueRow = {
   size: string | null;
   colour: string | null;
   selling_price: number;
-  available_qty: number;
+  in_stock: boolean;
 };
 
 type StoreProduct = {
@@ -23,7 +23,7 @@ type StoreProduct = {
   brand: string | null;
   category: string;
   description: string | null;
-  variants: { id: string; sku: string; size: string | null; colour: string | null; price: number; stock: number }[];
+  variants: { id: string; sku: string; size: string | null; colour: string | null; price: number; inStock: boolean }[];
 };
 
 export default function Storefront() {
@@ -58,7 +58,7 @@ export default function Storefront() {
         product = { id: row.product_id, name: row.product_name, brand: row.brand, category: row.category_name || 'Collection', description: row.description, variants: [] };
         grouped.set(row.product_id, product);
       }
-      product.variants.push({ id: row.variant_id, sku: row.sku, size: row.size, colour: row.colour, price: Number(row.selling_price), stock: Number(row.available_qty) });
+      product.variants.push({ id: row.variant_id, sku: row.sku, size: row.size, colour: row.colour, price: Number(row.selling_price), inStock: Boolean(row.in_stock) });
     });
     return [...grouped.values()];
   }, [rows]);
@@ -99,7 +99,7 @@ export default function Storefront() {
           <div className="shop-product-grid">{visible.map((p, index)=><article className="shop-product-card" key={p.id}>
             <div className={'shop-product-art tone-'+(index%4)}><span className="shop-product-monogram">PCR</span><span className="shop-product-category">{p.category}</span><span className="shop-product-art-caption">MENSWEAR<br/>COLLECTION</span></div>
             <div className="shop-product-info"><div><span className="shop-product-brand">{p.brand || 'PCR MENS WEAR'}</span><h3>{p.name}</h3></div><strong>{money(Math.min(...p.variants.map(v=>v.price)))}</strong></div>
-            <div className="shop-product-meta"><span>{p.variants.length} available {p.variants.length===1?'option':'options'}</span><span>{p.variants.reduce((sum,v)=>sum+v.stock,0)} in stock</span></div>
+            <div className="shop-product-meta"><span>{p.variants.length} available {p.variants.length===1?'option':'options'}</span><span>{p.variants.some(v=>v.inStock) ? 'In stock' : 'Out of stock'}</span></div>
             <div className="shop-variant-list">{p.variants.map(v=><span key={v.id}>{[v.size,v.colour].filter(Boolean).join(' · ') || 'Standard'} </span>)}</div>
           </article>)}</div>}
       </section>
