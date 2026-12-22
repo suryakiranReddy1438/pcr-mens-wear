@@ -269,3 +269,42 @@ input::placeholder, textarea::placeholder { color: #77796f; opacity: 1; }
     padding: 13px 16px;
   }
 }
+
+
+/* Readable explanatory and policy notes across operational modules. */
+.stock-policy,
+.return-policy,
+.hint {
+  font-size: 13px;
+  line-height: 1.65;
+  font-weight: 500;
+  color: #514b3d;
+  padding: 13px 15px;
+  border-radius: 7px;
+}
+.stock-policy {
+  background: #f8f5ed;
+  border: 1px solid #e8dfca;
+  margin: 16px 0;
+}
+.return-policy {
+  font-size: 13px;
+  color: #514b3d;
+  padding: 13px 15px;
+}
+@media (min-width: 781px) {
+  .stock-policy,
+  .return-policy,
+  .hint {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+}
+@media (max-width: 780px) {
+  .stock-policy,
+  .return-policy,
+  .hint {
+    font-size: 13px;
+    line-height: 1.65;
+  }
+}
