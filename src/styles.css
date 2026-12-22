@@ -107,3 +107,61 @@
 .return-notes{display:block;font-size:10px;font-weight:700;color:#555;margin:10px 0}
 .return-link-button{align-self:end}
 @media(max-width:720px){.return-grid{grid-template-columns:1fr}.return-item>div:last-child{flex-basis:120px}.return-item{align-items:flex-start}}
+
+
+/* Desktop readability pass: stronger contrast and comfortably readable type. */
+@media (min-width: 781px) {
+  .shell { color: #20221d; }
+  .sidebar { color: #f7f5ee; }
+  .brand small, .store small, .owner small { color: #b9baaf; font-size: 11px; }
+  .store b, .owner b { font-size: 13px; }
+  .navtitle { color: #b4b5aa; font-size: 11px; }
+  .nav { color: #d0d1c8; font-size: 14px; }
+  .help b { font-size: 13px; }
+  .help small { color: #c0c1b8; font-size: 12px; }
+  .crumb { color: #62645b; font-size: 13px; }
+  .right small { color: #62645b; font-size: 11px; }
+  .content { padding-top: 38px; padding-bottom: 38px; }
+  .heading label, .placeholder label { font-size: 11px; color: #80652f; }
+  .heading h1 { font-size: 30px; }
+  .heading p, .panelhead p { color: #62645b; font-size: 13px; }
+  .filter, .pill { color: #45473f; font-size: 12px; }
+  .goldbtn { font-size: 12px; }
+  .metatop { color: #62645b; font-size: 11px; }
+  .metric>strong { font-size: 25px; }
+  .metric>small { color: #62645b; font-size: 11px; }
+  .panelhead h2 { font-size: 15px; }
+  .bigvalue { font-size: 28px; }
+  .yaxis, .xaxis { color: #686a61; font-size: 10px; }
+  .legend { font-size: 11px; }
+  .split { color: #56584f; font-size: 12px; }
+  .split small { color: #686a61; }
+  .hint { color: #55574f; font-size: 11px; }
+  th { color: #55574f; font-size: 10px; }
+  td { color: #45473f; font-size: 12px; }
+  td b { color: #20221d; }
+  td small.muted { color: #62645b; font-size: 11px; }
+  .link { font-size: 12px; }
+  .stockrow b { color: #30322b; font-size: 12px; }
+  .stockrow small { color: #62645b; font-size: 10px; }
+  .stockrow strong { font-size: 11px; }
+  .search { color: #55574f; }
+  .search input { color: #252620; font-size: 13px; }
+  .status, .count { font-size: 11px; }
+  .placeholder h1 { font-size: 32px; }
+  .placeholder p { color: #62645b; font-size: 14px; }
+  footer { color: #62645b; font-size: 11px; }
+  .modal label { color: #363830; font-size: 12px; }
+  .modal input { color: #252620; font-size: 13px; }
+  .toast { font-size: 13px; }
+  .auth-card h1 { font-size: 29px; }
+  .auth-card>p { color: #62645b; font-size: 13px; }
+  .auth-card form>label { color: #363830; font-size: 12px; }
+  .auth-card input { color: #252620; font-size: 14px; }
+  .auth-submit { font-size: 13px; }
+  .auth-foot { color: #62645b; font-size: 11px; }
+}
+
+/* Keep entered text and placeholders distinguishable in all form controls. */
+input, textarea, select { color: #252620; }
+input::placeholder, textarea::placeholder { color: #77796f; opacity: 1; }
