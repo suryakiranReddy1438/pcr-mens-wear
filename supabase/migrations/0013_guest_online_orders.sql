@@ -69,7 +69,7 @@ begin
   end loop;
   v_order_number:='PCR-ON-'||to_char(clock_timestamp(),'YYMMDD')||'-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,6));
   insert into public.online_orders(order_number,customer_name,customer_mobile,delivery_address,delivery_landmark,subtotal,total_amount,customer_note)
-  values(trim(p_customer_name),trim(p_customer_mobile),trim(p_delivery_address),nullif(trim(coalesce(p_delivery_landmark,'')),''),v_subtotal,v_subtotal,nullif(trim(coalesce(p_customer_note,'')),''))
+  values(v_order_number,trim(p_customer_name),trim(p_customer_mobile),trim(p_delivery_address),nullif(trim(coalesce(p_delivery_landmark,'')),''),v_subtotal,v_subtotal,nullif(trim(coalesce(p_customer_note,'')),'') )
   returning id into v_order_id;
   for v_line in select value from jsonb_array_elements(p_lines) loop
     select * into v_variant from public.product_variants where id=(v_line->>'variant_id')::uuid;
