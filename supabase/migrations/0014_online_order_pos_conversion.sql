@@ -123,6 +123,7 @@ as $$
 declare
   v_role public.staff_role;
   v_current_status text;
+  v_pos_sale_id uuid;
   v_allowed boolean := false;
 begin
   select role into v_role
@@ -133,12 +134,16 @@ begin
     raise exception 'You do not have permission to update online orders.';
   end if;
 
-  select status into v_current_status
+  select status, pos_sale_id into v_current_status, v_pos_sale_id
   from public.online_orders
   where id = p_order_id
   for update;
 
   if not found then raise exception 'Order not found.'; end if;
+
+  if v_pos_sale_id is not null and p_status = 'cancelled' then
+    raise exception 'This order already has a POS invoice. Use the approved POS return/refund process instead of cancelling the online order.';
+  end if;
 
   v_allowed := case v_current_status
     when 'new' then p_status in ('confirmed','cancelled')
