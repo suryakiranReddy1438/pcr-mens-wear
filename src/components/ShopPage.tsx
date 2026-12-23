@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { money } from '../data';
 import { supabase } from '../lib/supabase';
+import CustomerAccount from './CustomerAccount';
 
 type Row = { product_id:string; product_name:string; brand:string|null; category_name:string|null; description:string|null; image_url:string|null; variant_id:string; sku:string; size:string|null; colour:string|null; selling_price:number; in_stock:boolean };
 type Product = { id:string; name:string; brand:string|null; category:string; imageUrl:string|null; variants:{id:string;sku:string;size:string|null;colour:string|null;price:number;inStock:boolean}[] };
@@ -61,7 +62,7 @@ export default function ShopPage() {
     <header className="shop-header">
       <a className="shop-brand" href="/" aria-label="PCR Mens Wear home"><img src="/pcr-logo.webp" alt="PCR Mens Wear logo" style={{width:58,height:58,objectFit:'contain',borderRadius:6}}/><span>PCR <b>MENS WEAR</b><small>EVERYDAY STYLE, REFINED.</small></span></a>
       <nav className="shop-nav"><a href="/#collection">COLLECTION</a><a href="/shop" aria-current="page">OUR STORE</a></nav>
-      <div className="shop-actions"><a className="shop-admin-link" href="/admin">Staff login</a><button className="shop-cart-button" onClick={()=>setCartOpen(true)}><ShoppingBag size={17}/> Cart <b>{itemCount}</b></button></div>
+      <div className="shop-actions"><CustomerAccount/><a className="shop-admin-link" href="/admin">Staff login</a><button className="shop-cart-button" onClick={()=>setCartOpen(true)}><ShoppingBag size={17}/> Cart <b>{itemCount}</b></button></div>
     </header>
     <main className="shop-page">
       <div className="shop-page-intro"><a href="/" className="shop-back"><ArrowLeft size={15}/> Home</a><span className="shop-eyebrow">PCR MENS WEAR · ONLINE STORE</span><h1>Shop the collection.</h1><p>Choose your style, select your size and colour, and add it to your cart.</p></div>
