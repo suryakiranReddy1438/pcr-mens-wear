@@ -5,7 +5,7 @@ create table if not exists public.customer_profiles (
   phone text not null unique,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint customer_profiles_phone_format check (phone ~ '^\\+[1-9][0-9]{7,14}$')
+  constraint customer_profiles_phone_format check (left(phone, 1) = '+' and substring(phone from 2) ~ '^[1-9][0-9]{7,14}$')
 );
 
 alter table public.customer_profiles enable row level security;
