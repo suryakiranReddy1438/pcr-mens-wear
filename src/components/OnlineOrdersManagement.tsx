@@ -1,5 +1,5 @@
 import { useCallback,useEffect,useState } from 'react';
-import { RefreshCw,ShoppingBag } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { money } from '../data';
 import { supabase } from '../lib/supabase';
 
