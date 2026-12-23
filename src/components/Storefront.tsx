@@ -70,7 +70,7 @@ export default function Storefront() {
     <div className="shop-topline">A LITTLE MORE STYLE. A LOT MORE YOU. <span>LOCAL STORE · MUDINEPALLI</span></div>
     <header className="shop-header">
       <a className="shop-brand" href="/" aria-label="PCR Mens Wear home"><img src="/pcr-logo.webp" alt="PCR Mens Wear logo" style={{ width: 58, height: 58, objectFit: "contain", borderRadius: 6 }} /><span>PCR <b>MENS WEAR</b><small>EVERYDAY STYLE, REFINED.</small></span></a>
-      <nav className="shop-nav"><a href="#collection">SHOP COLLECTION</a><a href="#about">OUR STORE</a></nav>
+      <nav className="shop-nav"><a href="#collection">SHOP COLLECTION</a><a href="/shop">OUR STORE</a></nav>
       <a className="shop-admin-link" href="/admin"><Store size={16}/> Staff login</a>
     </header>
 
