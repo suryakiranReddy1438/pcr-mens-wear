@@ -4,7 +4,7 @@ import { money } from '../data';
 import { supabase } from '../lib/supabase';
 
 type Row = { product_id:string; product_name:string; brand:string|null; category_name:string|null; description:string|null; image_url:string|null; variant_id:string; sku:string; size:string|null; colour:string|null; selling_price:number; in_stock:boolean };
-type Product = { id:string; name:string; brand:string|null; category:string; variants:{id:string;sku:string;size:string|null;colour:string|null;price:number;inStock:boolean}[] };
+type Product = { id:string; name:string; brand:string|null; category:string; imageUrl:string|null; variants:{id:string;sku:string;size:string|null;colour:string|null;price:number;inStock:boolean}[] };
 type CartLine = { variantId:string; productId:string; name:string; option:string; price:number; quantity:number };
 const CART_KEY = 'pcr_customer_cart_v1';
 
