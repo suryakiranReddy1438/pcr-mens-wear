@@ -70,6 +70,23 @@ export default function ProductsManagement({ currentRole }: { currentRole: strin
     resetForm();await load();setSaving(false);
   }
 
+  async function togglePublication(product: ProductRecord) {
+    if (!supabase || !canManage) return;
+    const nextPublished = !product.is_published;
+    setSaving(true);
+    setMessage("");
+    const { error } = await supabase.from("products").update({ is_published: nextPublished }).eq("id", product.id);
+    if (error) {
+      setMessage("Online store status could not be changed: " + error.message);
+    } else {
+      setProducts(old => old.map(item => item.id === product.id ? { ...item, is_published: nextPublished } : item));
+      setMessage(nextPublished
+        ? product.name + " is now published on the online store."
+        : product.name + " is now hidden from the online store.");
+    }
+    setSaving(false);
+  }
+
   async function addCategory(){
     if(!supabase||!canManage||!categoryName.trim())return;
     setAddingCategory(true);const {data,error}=await supabase.from("product_categories").insert({name:categoryName.trim()}).select("id,name,is_active").single();
@@ -84,7 +101,7 @@ export default function ProductsManagement({ currentRole }: { currentRole: strin
     {message&&<div className="product-message" role="status">{message}</div>}
     <div className="metrics"><div className="metric"><div className="metatop"><span>PRODUCTS</span><i><Shirt size={17}/></i></div><strong>{products.length}</strong><small>Catalogue entries</small></div><div className="metric"><div className="metatop"><span>SELLABLE UNITS</span><i><Boxes size={17}/></i></div><strong>{totalUnits}</strong><small>Calculated from stock ledger</small></div><div className="metric"><div className="metatop"><span>LOW / REORDER</span><i><AlertTriangle size={17}/></i></div><strong>{lowCount}</strong><small>At or below variant threshold</small></div><div className="metric"><div className="metatop"><span>INVENTORY COST</span><i><Package size={17}/></i></div><strong>{money(inventoryValue)}</strong><small>Weighted-average cost basis</small></div></div>
     <section className="panel catalogue"><div className="panelhead"><div><h2>Product catalogue</h2><p>Search by product, brand, category, SKU, size or colour.</p></div><div className="search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search catalogue"/></div></div>
-      {loading?<p className="pcr-empty">Loading products from the database…</p>:visible.length===0?<p className="pcr-empty">{products.length===0?"No products yet. Add the first product and its variants.":"No matching products."}</p>:<div className="tablewrap"><table><thead><tr><th>PRODUCT</th><th>SKU / VARIANT</th><th>LATEST COST</th><th>AVG. COST</th><th>SELLING</th><th>SELLABLE STOCK</th><th>STATUS</th><th>ONLINE STORE</th></tr></thead><tbody>{visible.flatMap(p=>p.product_variants.filter(v=>v.is_active).map(v=>{const qty=v.stock_movements.filter(m=>m.quality==="sellable").reduce((a,m)=>a+m.quantity_delta,0);return <tr key={v.id}><td><b>{p.name}</b><small className="muted">{p.brand||"No brand"} · {p.product_categories?.name||"Uncategorised"}</small></td><td><b>{v.sku}</b><small className="muted">{[v.size,v.colour].filter(Boolean).join(" / ")||"Standard"}</small></td><td>{money(Number(v.latest_purchase_cost))}</td><td>{money(Number(v.weighted_average_cost))}</td><td><b>{money(Number(v.selling_price))}</b></td><td>{qty}</td><td><span className={qty<=0?"status red":qty<=v.low_stock_threshold?"status amber":"status green"}>{qty<=0?"Out of stock":qty<=v.low_stock_threshold?"Low stock":"In stock"}</span></td><td><span className={p.is_published?"status green":"status amber"}>{p.is_published?"Published":"Hidden"}</span></td></tr>}))}</tbody></table></div>}
+      {loading?<p className="pcr-empty">Loading products from the database…</p>:visible.length===0?<p className="pcr-empty">{products.length===0?"No products yet. Add the first product and its variants.":"No matching products."}</p>:<div className="tablewrap"><table><thead><tr><th>PRODUCT</th><th>SKU / VARIANT</th><th>LATEST COST</th><th>AVG. COST</th><th>SELLING</th><th>SELLABLE STOCK</th><th>STATUS</th><th>ONLINE STORE</th>{canManage&&<th>ACTION</th>}</tr></thead><tbody>{visible.flatMap(p=>p.product_variants.filter(v=>v.is_active).map((v,variantIndex)=>{const qty=v.stock_movements.filter(m=>m.quality==="sellable").reduce((a,m)=>a+m.quantity_delta,0);return <tr key={v.id}><td><b>{p.name}</b><small className="muted">{p.brand||"No brand"} · {p.product_categories?.name||"Uncategorised"}</small></td><td><b>{v.sku}</b><small className="muted">{[v.size,v.colour].filter(Boolean).join(" / ")||"Standard"}</small></td><td>{money(Number(v.latest_purchase_cost))}</td><td>{money(Number(v.weighted_average_cost))}</td><td><b>{money(Number(v.selling_price))}</b></td><td>{qty}</td><td><span className={qty<=0?"status red":qty<=v.low_stock_threshold?"status amber":"status green"}>{qty<=0?"Out of stock":qty<=v.low_stock_threshold?"Low stock":"In stock"}</span></td><td><span className={p.is_published?"status green":"status amber"}>{p.is_published?"Published":"Hidden"}</span></td>{canManage&&<td>{variantIndex===0?<button type="button" className="filter" disabled={saving} onClick={()=>void togglePublication(p)}>{saving?"Saving…":p.is_published?"Unpublish":"Publish"}</button>:null}</td>}</tr>}))}</tbody></table></div>}
     </section>
     {showForm&&<div className="overlay" onClick={()=>!saving&&resetForm()}><div className="modal product-modal" onClick={e=>e.stopPropagation()}><div className="panelhead"><div><h2>Add product</h2><p>One product can have multiple size / colour SKUs.</p></div><button className="close" type="button" onClick={resetForm} disabled={saving}><X/></button></div>
       <form onSubmit={saveProduct}>
