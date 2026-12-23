@@ -348,3 +348,48 @@ input::placeholder, textarea::placeholder { color: #77796f; opacity: 1; }
 .shop-account-secure{display:flex;align-items:center;gap:7px;margin-top:15px;padding-top:13px;border-top:1px solid #eeeae1;color:#77786e;font-size:10px}
 .shop-account-status{font-size:10px;color:#77786e}
 @media(max-width:560px){.shop-account-button{padding:8px;font-size:8px;gap:5px}.shop-account-button svg:last-child{display:none}.shop-account-panel{right:-92px;top:calc(100% + 10px)}}
+
+
+/* Guest checkout and order fulfilment */
+.shop-checkout-panel{background:#fff;width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:12px;padding:22px;box-shadow:0 20px 70px #0003}
+.shop-checkout-panel .shop-cart-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.shop-checkout-panel .shop-cart-heading h2{font:700 19px Manrope;margin:5px 0}
+.shop-checkout-panel .shop-cart-heading>button{border:0;background:none;font-size:25px;color:#777}
+.shop-checkout-summary{background:#f8f7f3;border-radius:7px;padding:12px;margin-bottom:14px}
+.shop-checkout-summary>div:not(.shop-cart-total){display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:10px;color:#666}
+.shop-checkout-summary .shop-cart-total{border-top:1px solid #e9e6dc;margin-top:7px;padding-top:10px}
+.shop-checkout-form label{display:block;font-size:10px;font-weight:700;color:#555;margin:12px 0}
+.shop-checkout-form input,.shop-checkout-form textarea{display:block;width:100%;padding:11px;border:1px solid #e5e4de;border-radius:6px;margin-top:6px;background:#fff;color:#333;font:11px 'DM Sans',sans-serif;resize:vertical}
+.shop-checkout-form input:focus,.shop-checkout-form textarea:focus{outline:0;border-color:#b49351;box-shadow:0 0 0 3px #b4935118}
+.shop-checkout-form .shop-add-button{width:100%;justify-content:center;margin-top:10px}
+.shop-checkout-form .shop-add-button:disabled{opacity:.6;cursor:wait}
+.shop-checkout-note{font-size:9px;line-height:1.6;color:#8a8068;background:#f8f5ed;padding:10px;border-radius:6px}
+.shop-checkout-error,.online-order-message{font-size:10px;color:#9e554c;background:#fbefed;border:1px solid #f0d8d4;border-radius:6px;padding:10px}
+.shop-order-success{margin:auto}
+.shop-order-success h2{font:800 22px Manrope;margin:12px 0}
+.shop-order-success p{font-size:11px;color:#777;line-height:1.7}
+.shop-order-number{background:#f8f5ed;border-radius:7px;padding:13px;margin:16px 0;font-size:10px;color:#8a8068}
+.shop-order-number strong{display:block;font:800 17px Manrope;color:#24251f;margin-top:6px}
+.shop-order-success .shop-add-button{width:100%;justify-content:center;margin-top:14px}
+.online-orders-page{width:100%}
+.online-order-list{display:grid;gap:13px}
+.online-order-card{padding:17px}
+.online-order-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.online-order-number{font-size:9px;letter-spacing:1px;color:#a58a51;font-weight:bold}
+.online-order-top h2{font:700 15px Manrope;margin:5px 0}
+.online-order-top p{font-size:9px;color:#999;margin:0}
+.online-order-top>strong{font:800 17px Manrope}
+.online-order-address{border-top:1px solid #eee;margin-top:13px;padding-top:12px;font-size:10px;color:#555}
+.online-order-address p{margin:5px 0;color:#777;line-height:1.6}
+.online-order-items{border-top:1px solid #eee;margin-top:12px;padding-top:7px}
+.online-order-items>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;font-size:10px}
+.online-order-items span{min-width:0}
+.online-order-items b,.online-order-items small{display:block}
+.online-order-items small{font-size:9px;color:#999;margin-top:4px}
+.online-order-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #eee;padding-top:12px;margin-top:8px}
+.online-order-footer label{display:flex;align-items:center;gap:8px;font-size:9px;color:#777}
+.online-order-footer select{padding:8px;border:1px solid #e5e4de;border-radius:5px;background:white;color:#444;font-size:10px;text-transform:capitalize}
+.online-order-status{font-size:8px;letter-spacing:.7px;padding:6px 8px;border-radius:4px;background:#f6f1e6;color:#987b40}
+.online-order-status.status-delivered{background:#edf5ef;color:#548264}
+.online-order-status.status-cancelled{background:#f9ecea;color:#ae6a60}
+@media(max-width:560px){.shop-checkout-panel{padding:16px}.online-order-footer{align-items:flex-start;flex-direction:column}.online-order-footer label{width:100%;justify-content:space-between}.online-order-footer select{max-width:60%}}
