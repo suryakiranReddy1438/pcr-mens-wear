@@ -16,7 +16,6 @@ type CatalogueRow = {
   colour: string | null;
   selling_price: number;
   in_stock: boolean;
-  image_url: string | null;
 };
 
 type StoreProduct = {
