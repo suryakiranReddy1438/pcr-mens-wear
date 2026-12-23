@@ -97,5 +97,6 @@ export default function AuthGate({ children }: { children: (profile: StaffProfil
       <button className="auth-submit" type="submit" disabled={busy}>{busy?'Signing in…':'Sign in securely'}</button>
     </form>
     <div className="auth-foot"><ShieldCheck size={15}/> Staff access only · Accounts are created by the Owner</div>
+    <a className="auth-home-link" href="/"><Store size={15}/> Back to customer home</a>
   </section></div>;
 }
