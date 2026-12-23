@@ -27,6 +27,7 @@ export default function ProductsManagement({ currentRole }: { currentRole: strin
   const [description, setDescription] = useState("");
   const [publishOnline, setPublishOnline] = useState(false);
   const [variants, setVariants] = useState<VariantDraft[]>([emptyVariant()]);
+  const [variantPhotos, setVariantPhotos] = useState<Record<string, File>>({});
   const [message, setMessage] = useState("");
 
   const canManage = currentRole === "owner" || currentRole === "manager";
@@ -51,7 +52,7 @@ export default function ProductsManagement({ currentRole }: { currentRole: strin
   const lowCount = allVariants.filter(({variant})=>variant.stock_movements.filter(m=>m.quality==="sellable").reduce((a,m)=>a+m.quantity_delta,0)<=variant.low_stock_threshold).length;
   const inventoryValue = allVariants.reduce((sum,{variant})=>sum+variant.stock_movements.filter(m=>m.quality==="sellable").reduce((a,m)=>a+m.quantity_delta,0)*Number(variant.weighted_average_cost),0);
 
-  function resetForm() { setName("");setBrand("");setCategoryId("");setMaterial("");setFit("");setDescription("");setPublishOnline(false);setVariants([emptyVariant()]);setShowForm(false); }
+  function resetForm() { setName("");setBrand("");setCategoryId("");setMaterial("");setFit("");setDescription("");setPublishOnline(false);setVariants([emptyVariant()]);setVariantPhotos({});setShowForm(false); }
   function updateVariant(index:number, field:keyof VariantDraft, value:string) { setVariants(old=>old.map((v,i)=>i===index?{...v,[field]:value}:v)); }
 
   async function saveProduct(event: FormEvent<HTMLFormElement>) {
@@ -63,7 +64,24 @@ export default function ProductsManagement({ currentRole }: { currentRole: strin
     setSaving(true);setMessage("");
     const {data:product,error:productError}=await supabase.from("products").insert({name:name.trim(),brand:brand.trim()||null,category_id:categoryId||null,material:material.trim()||null,fit:fit.trim()||null,description:description.trim()||null,is_published:publishOnline}).select("id").single();
     if(productError||!product){setMessage("Product could not be saved: "+(productError?.message??"Unknown error"));setSaving(false);return;}
-    const rows=clean.map(v=>({product_id:product.id,sku:v.sku,size:v.size.trim()||null,colour:v.colour.trim()||null,purchase_cost:v.purchase_cost,latest_purchase_cost:v.purchase_cost,weighted_average_cost:0,selling_price:v.selling_price,supplier_mrp:v.supplier_mrp,low_stock_threshold:v.low_stock_threshold}));
+    const photoByColour = new Map<string, string | null>();
+    for (const v of clean) {
+      const key = (v.colour.trim() || "__default__").toLowerCase();
+      if (photoByColour.has(key)) continue;
+      const file = variantPhotos[key];
+      if (!file) { photoByColour.set(key, null); continue; }
+      const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+      const path = `${product.id}/${crypto.randomUUID()}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from("product-images").upload(path, file, { cacheControl: "3600", upsert: false, contentType: file.type });
+      if (uploadError) {
+        await supabase.from("products").delete().eq("id", product.id);
+        setMessage("Product photo upload failed: " + uploadError.message + ". Please try again.");
+        setSaving(false); return;
+      }
+      const { data: publicData } = supabase.storage.from("product-images").getPublicUrl(path);
+      photoByColour.set(key, publicData.publicUrl);
+    }
+    const rows=clean.map(v=>({product_id:product.id,sku:v.sku,size:v.size.trim()||null,colour:v.colour.trim()||null,purchase_cost:v.purchase_cost,latest_purchase_cost:v.purchase_cost,weighted_average_cost:0,selling_price:v.selling_price,supplier_mrp:v.supplier_mrp,low_stock_threshold:v.low_stock_threshold,image_url:photoByColour.get((v.colour.trim()||"__default__").toLowerCase())??null}));
     const {error:variantError}=await supabase.from("product_variants").insert(rows);
     if(variantError){await supabase.from("products").delete().eq("id",product.id);setMessage("Variant save failed. The incomplete product was rolled back. Check SKU uniqueness and try again. "+variantError.message);setSaving(false);return;}
     setMessage("Product and variants saved to the PCR database. Stock will be added later through an approved goods receipt.");
