@@ -319,3 +319,5 @@ input::placeholder, textarea::placeholder { color: #77796f; opacity: 1; }
 @media(max-width:560px){.publish-toggle{align-items:flex-start;flex-wrap:wrap}.publish-toggle small{margin-left:26px;max-width:none}}
 
 .shop-site main{margin-left:0;min-height:0;display:block;width:100%;max-width:none;padding:0;flex:initial;background:transparent}
+
+.auth-home-link{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;color:#8a7040;font-size:11px;font-weight:700;text-decoration:none}.auth-home-link:hover{color:#171914;text-decoration:underline}
