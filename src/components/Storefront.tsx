@@ -9,12 +9,14 @@ type CatalogueRow = {
   brand: string | null;
   category_name: string | null;
   description: string | null;
+  image_url: string | null;
   variant_id: string;
   sku: string;
   size: string | null;
   colour: string | null;
   selling_price: number;
   in_stock: boolean;
+  image_url: string | null;
 };
 
 type StoreProduct = {
@@ -23,6 +25,7 @@ type StoreProduct = {
   brand: string | null;
   category: string;
   description: string | null;
+  imageUrl: string | null;
   variants: { id: string; sku: string; size: string | null; colour: string | null; price: number; inStock: boolean }[];
 };
 
@@ -55,7 +58,7 @@ export default function Storefront() {
     rows.forEach(row => {
       let product = grouped.get(row.product_id);
       if (!product) {
-        product = { id: row.product_id, name: row.product_name, brand: row.brand, category: row.category_name || 'Collection', description: row.description, variants: [] };
+        product = { id: row.product_id, name: row.product_name, brand: row.brand, category: row.category_name || 'Collection', description: row.description, imageUrl: row.image_url, variants: [] };
         grouped.set(row.product_id, product);
       }
       product.variants.push({ id: row.variant_id, sku: row.sku, size: row.size, colour: row.colour, price: Number(row.selling_price), inStock: Boolean(row.in_stock) });
@@ -97,7 +100,7 @@ export default function Storefront() {
         <div className="shop-tools"><div className="shop-categories">{categories.map(c=><button key={c} className={category===c?'selected':''} onClick={()=>setCategory(c)}>{c}</button>)}</div><label className="shop-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search styles, size or colour"/></label></div>
         {loading ? <div className="shop-empty">Loading the latest collection…</div> : error ? <div className="shop-empty">{error}</div> : visible.length === 0 ? <div className="shop-empty">{products.length === 0 ? 'Our collection is being prepared. Please check back soon.' : 'No matching styles found. Try another search or category.'}</div> :
           <div className="shop-product-grid">{visible.map((p, index)=><article className="shop-product-card" key={p.id}>
-            <div className={'shop-product-art tone-'+(index%4)}><span className="shop-product-monogram">PCR</span><span className="shop-product-category">{p.category}</span><span className="shop-product-art-caption">MENSWEAR<br/>COLLECTION</span></div>
+            <div className={'shop-product-art tone-'+(index%4)}>{p.imageUrl?<img src={p.imageUrl} alt={p.name} loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<><span className="shop-product-monogram">PCR</span><span className="shop-product-category">{p.category}</span><span className="shop-product-art-caption">MENSWEAR<br/>COLLECTION</span></>}</div>
             <div className="shop-product-info"><div><span className="shop-product-brand">{p.brand || 'PCR MENS WEAR'}</span><h3>{p.name}</h3></div><strong>{money(Math.min(...p.variants.map(v=>v.price)))}</strong></div>
             <div className="shop-product-meta"><span>{p.variants.length} available {p.variants.length===1?'option':'options'}</span><span>{p.variants.some(v=>v.inStock) ? 'In stock' : 'Out of stock'}</span></div>
             <div className="shop-variant-list">{p.variants.map(v=><span key={v.id}>{[v.size,v.colour].filter(Boolean).join(' · ') || 'Standard'} </span>)}</div>
