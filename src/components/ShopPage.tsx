@@ -3,7 +3,7 @@ import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { money } from '../data';
 import { supabase } from '../lib/supabase';
 
-type Row = { product_id:string; product_name:string; brand:string|null; category_name:string|null; description:string|null; variant_id:string; sku:string; size:string|null; colour:string|null; selling_price:number; in_stock:boolean };
+type Row = { product_id:string; product_name:string; brand:string|null; category_name:string|null; description:string|null; image_url:string|null; variant_id:string; sku:string; size:string|null; colour:string|null; selling_price:number; in_stock:boolean };
 type Product = { id:string; name:string; brand:string|null; category:string; variants:{id:string;sku:string;size:string|null;colour:string|null;price:number;inStock:boolean}[] };
 type CartLine = { variantId:string; productId:string; name:string; option:string; price:number; quantity:number };
 const CART_KEY = 'pcr_customer_cart_v1';
@@ -37,7 +37,7 @@ export default function ShopPage() {
     const grouped=new Map<string,Product>();
     rows.forEach(r=>{
       let p=grouped.get(r.product_id);
-      if(!p){p={id:r.product_id,name:r.product_name,brand:r.brand,category:r.category_name||'Collection',variants:[]};grouped.set(r.product_id,p);}
+      if(!p){p={id:r.product_id,name:r.product_name,brand:r.brand,category:r.category_name||'Collection',imageUrl:r.image_url,variants:[]};grouped.set(r.product_id,p);}
       p.variants.push({id:r.variant_id,sku:r.sku,size:r.size,colour:r.colour,price:Number(r.selling_price),inStock:Boolean(r.in_stock)});
     });
     return [...grouped.values()];
@@ -71,7 +71,7 @@ export default function ShopPage() {
           const available=p.variants.filter(v=>v.inStock);
           const chosen=p.variants.find(v=>v.id===selected[p.id])||available[0]||p.variants[0];
           return <article className="shop-product-card" key={p.id}>
-            <div className={'shop-product-art tone-'+(index%4)}><span className="shop-product-monogram">PCR</span><span className="shop-product-category">{p.category}</span><span className="shop-product-art-caption">MENSWEAR<br/>COLLECTION</span></div>
+            <div className={'shop-product-art tone-'+(index%4)}>{p.imageUrl?<img src={p.imageUrl} alt={p.name} loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<><span className="shop-product-monogram">PCR</span><span className="shop-product-category">{p.category}</span><span className="shop-product-art-caption">MENSWEAR<br/>COLLECTION</span></>}</div>
             <div className="shop-product-info"><div><span className="shop-product-brand">{p.brand||'PCR MENS WEAR'}</span><h3>{p.name}</h3></div>{chosen&&<strong>{money(chosen.price)}</strong>}</div>
             <label className="shop-variant-select">Choose size / colour<select value={chosen?.id||''} onChange={e=>setSelected(s=>({...s,[p.id]:e.target.value}))}>{p.variants.map(v=><option key={v.id} value={v.id} disabled={!v.inStock}>{[v.size,v.colour].filter(Boolean).join(' · ')||'Standard'}{v.inStock?'':' — Out of stock'}</option>)}</select></label>
             <button className="shop-add-button" disabled={!available.length} onClick={()=>add(p)}><ShoppingBag size={15}/>{available.length?'ADD TO CART':'OUT OF STOCK'}</button>
