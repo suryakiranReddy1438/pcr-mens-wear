@@ -17,6 +17,15 @@ export default function ShopPage() {
   const [selected,setSelected]=useState<Record<string,string>>({});
   const [cart,setCart]=useState<CartLine[]>([]);
   const [cartOpen,setCartOpen]=useState(false);
+  const [checkoutOpen,setCheckoutOpen]=useState(false);
+  const [customerName,setCustomerName]=useState('');
+  const [customerMobile,setCustomerMobile]=useState('');
+  const [deliveryAddress,setDeliveryAddress]=useState('');
+  const [landmark,setLandmark]=useState('');
+  const [customerNote,setCustomerNote]=useState('');
+  const [placingOrder,setPlacingOrder]=useState(false);
+  const [checkoutError,setCheckoutError]=useState('');
+  const [placedOrder,setPlacedOrder]=useState<{order_number:string;total:number}|null>(null);
 
   useEffect(()=>{ try { const saved=localStorage.getItem(CART_KEY); if(saved) setCart(JSON.parse(saved)); } catch { /* ignore invalid local cart */ } },[]);
   useEffect(()=>{ try { localStorage.setItem(CART_KEY,JSON.stringify(cart)); } catch { /* storage may be unavailable */ } },[cart]);
@@ -55,6 +64,12 @@ export default function ShopPage() {
   }
   function changeQty(id:string,delta:number){setCart(old=>old.map(x=>x.variantId===id?{...x,quantity:x.quantity+delta}:x).filter(x=>x.quantity>0));}
   function remove(id:string){setCart(old=>old.filter(x=>x.variantId!==id));}
+  async function placeOrder(event:React.FormEvent<HTMLFormElement>){
+    event.preventDefault(); if(!supabase||!cart.length)return; setPlacingOrder(true);setCheckoutError('');
+    const {data,error}=await supabase.rpc('place_guest_online_order',{p_customer_name:customerName,p_customer_mobile:customerMobile,p_delivery_address:deliveryAddress,p_delivery_landmark:landmark||null,p_customer_note:customerNote||null,p_lines:cart.map(line=>({variant_id:line.variantId,quantity:line.quantity}))});
+    if(error){setCheckoutError(error.message);setPlacingOrder(false);return;}
+    setPlacedOrder({order_number:data.order_number,total:Number(data.total)});setCart([]);setCheckoutOpen(false);setPlacingOrder(false);
+  }
 
   return <div className="shop-site">
     <div className="shop-topline">A LITTLE MORE STYLE. A LOT MORE YOU. <span>LOCAL STORE · MUDINEPALLI</span></div>
@@ -79,8 +94,10 @@ export default function ShopPage() {
         })}</div>}
     </main>
     <footer className="shop-footer"><a className="shop-brand" href="/"><img src="/pcr-logo.webp" alt="PCR Mens Wear logo" style={{width:48,height:48,objectFit:'contain',borderRadius:6}}/><span>PCR <b>MENS WEAR</b><small>EVERYDAY STYLE, REFINED.</small></span></a><span>© {new Date().getFullYear()} PCR Mens Wear</span><a href="/admin">Staff access</a></footer>
+    {placedOrder&&<div className="shop-cart-backdrop"><section className="shop-checkout-panel shop-order-success"><span className="shop-eyebrow">ORDER RECEIVED</span><h2>Thank you for shopping with PCR.</h2><p>Your order has been placed successfully. Our team will contact you to confirm delivery.</p><div className="shop-order-number">Order number<strong>{placedOrder.order_number}</strong></div><div className="shop-cart-total"><span>Order total</span><strong>{money(placedOrder.total)}</strong></div><button className="shop-add-button" onClick={()=>{setPlacedOrder(null);setCustomerName('');setCustomerMobile('');setDeliveryAddress('');setLandmark('');setCustomerNote('');}}>CONTINUE SHOPPING</button></section></div>}
+    {checkoutOpen&&<div className="shop-cart-backdrop" onClick={()=>!placingOrder&&setCheckoutOpen(false)}><section className="shop-checkout-panel" onClick={e=>e.stopPropagation()}><div className="shop-cart-heading"><div><span className="shop-eyebrow">ORDER DETAILS</span><h2>Delivery & checkout</h2></div><button onClick={()=>setCheckoutOpen(false)} aria-label="Close checkout">×</button></div><div className="shop-checkout-summary">{cart.map(line=><div key={line.variantId}><span>{line.name} · {line.option} × {line.quantity}</span><b>{money(line.price*line.quantity)}</b></div>)}<div className="shop-cart-total"><span>Order total</span><strong>{money(total)}</strong></div></div><form className="shop-checkout-form" onSubmit={placeOrder}><label>Full name<input required minLength={2} maxLength={100} value={customerName} onChange={e=>setCustomerName(e.target.value)} placeholder="Your name"/></label><label>Mobile number<input required inputMode="tel" minLength={10} maxLength={20} value={customerMobile} onChange={e=>setCustomerMobile(e.target.value)} placeholder="10-digit mobile number"/></label><label>Delivery address<textarea required minLength={10} maxLength={600} rows={3} value={deliveryAddress} onChange={e=>setDeliveryAddress(e.target.value)} placeholder="House number, street, area, town and PIN code"/></label><label>Landmark (optional)<input maxLength={160} value={landmark} onChange={e=>setLandmark(e.target.value)} placeholder="Nearby landmark"/></label><label>Order note (optional)<textarea maxLength={500} rows={2} value={customerNote} onChange={e=>setCustomerNote(e.target.value)} placeholder="Any delivery instructions?"/></label>{checkoutError&&<p className="shop-checkout-error">{checkoutError}</p>}<p className="shop-checkout-note">No customer account or OTP is needed. Payment and delivery will be coordinated by our store team.</p><button className="shop-add-button" disabled={placingOrder||!cart.length}>{placingOrder?'PLACING ORDER…':'PLACE ORDER · '+money(total)}</button></form></section></div>}
     {cartOpen&&<div className="shop-cart-backdrop" onClick={()=>setCartOpen(false)}><aside className="shop-cart-panel" onClick={e=>e.stopPropagation()}><div className="shop-cart-heading"><div><span className="shop-eyebrow">YOUR SELECTION</span><h2>Shopping cart ({itemCount})</h2></div><button onClick={()=>setCartOpen(false)} aria-label="Close cart">×</button></div>
-      {cart.length===0?<div className="shop-cart-empty">Your cart is empty. Explore the collection and add something you love.</div>:<><div className="shop-cart-lines">{cart.map(line=><div className="shop-cart-line" key={line.variantId}><div className="shop-cart-line-info"><b>{line.name}</b><small>{line.option}</small><strong>{money(line.price)}</strong></div><div className="shop-cart-qty"><button onClick={()=>changeQty(line.variantId,-1)} aria-label="Decrease quantity"><Minus size={13}/></button><span>{line.quantity}</span><button onClick={()=>changeQty(line.variantId,1)} aria-label="Increase quantity"><Plus size={13}/></button><button className="shop-cart-remove" onClick={()=>remove(line.variantId)} aria-label="Remove item"><Trash2 size={14}/></button></div></div>)}</div><div className="shop-cart-total"><span>Subtotal</span><strong>{money(total)}</strong></div><p className="shop-checkout-note">Checkout and customer mobile OTP will be enabled in the next shopping step. Your cart is saved on this device.</p><button className="shop-add-button" onClick={()=>setCartOpen(false)}>CONTINUE SHOPPING</button></>}
+      {cart.length===0?<div className="shop-cart-empty">Your cart is empty. Explore the collection and add something you love.</div>:<><div className="shop-cart-lines">{cart.map(line=><div className="shop-cart-line" key={line.variantId}><div className="shop-cart-line-info"><b>{line.name}</b><small>{line.option}</small><strong>{money(line.price)}</strong></div><div className="shop-cart-qty"><button onClick={()=>changeQty(line.variantId,-1)} aria-label="Decrease quantity"><Minus size={13}/></button><span>{line.quantity}</span><button onClick={()=>changeQty(line.variantId,1)} aria-label="Increase quantity"><Plus size={13}/></button><button className="shop-cart-remove" onClick={()=>remove(line.variantId)} aria-label="Remove item"><Trash2 size={14}/></button></div></div>)}</div><div className="shop-cart-total"><span>Subtotal</span><strong>{money(total)}</strong></div><p className="shop-checkout-note">Guest checkout is available. No account or OTP is required. Final prices and stock are checked when you place the order.</p><button className="shop-add-button" onClick={()=>{setCartOpen(false);setCheckoutOpen(true);}}>PROCEED TO CHECKOUT</button></>}
     </aside></div>}
   </div>;
 }
