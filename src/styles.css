@@ -445,3 +445,32 @@ input::placeholder, textarea::placeholder { color: #77796f; opacity: 1; }
 .customer-empty p{font-size:10px;color:#999}
 @media(max-width:1100px){.customer-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.customer-workspace{grid-template-columns:1fr}.customer-list{max-height:300px}}
 @media(max-width:600px){.customer-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.customer-directory,.customer-detail{padding:13px}.customer-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.customer-event{gap:7px}.customer-event>strong{font-size:9px}}
+
+/* Supplier reporting and purchase analytics */
+.supplier-reports-page{width:100%}
+.supplier-report-filters{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px;padding:13px 15px;background:#fff;border:1px solid #e9e6de;border-radius:7px}
+.supplier-report-filters label{display:flex;align-items:center;gap:8px;color:#777;font-size:10px;font-weight:700}
+.supplier-report-filters select{min-width:145px;padding:9px 10px;border:1px solid #e5e2d9;border-radius:5px;background:#fff;color:#333;font:10px 'DM Sans',sans-serif}
+.supplier-report-filters>small{margin-left:auto;color:#999;font-size:9px}
+.supplier-report-summary{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}
+.supplier-report-summary .metric>strong{font-size:clamp(15px,1.6vw,23px);overflow-wrap:anywhere}
+.supplier-report-panel{padding:18px;margin-bottom:16px;min-width:0}
+.supplier-trend{height:190px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;align-items:end;padding:15px 8px 0;border-bottom:1px solid #eae7df}
+.supplier-trend-month{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
+.supplier-trend-bars{height:130px;width:100%;display:flex;align-items:end;justify-content:center;gap:5px;border-bottom:1px solid #eae7df}
+.supplier-trend-bars>div{width:min(24px,35%);min-height:3px;background:#b99a59;border-radius:3px 3px 0 0}
+.supplier-trend-bars>div+div{background:#78877a}
+.supplier-trend-month>b{font-size:9px;color:#555}
+.supplier-trend-month>small{font-size:8px;color:#999;white-space:nowrap}
+.supplier-trend-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:13px;color:#777;font-size:9px}
+.supplier-trend-legend span{display:flex;align-items:center;gap:6px}
+.supplier-trend-legend i{display:inline-block;width:8px;height:8px;border-radius:2px}
+.supplier-trend-legend .purchase-legend{background:#b99a59}
+.supplier-trend-legend .payment-legend{background:#78877a}
+.supplier-report-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:16px;align-items:start}
+.supplier-ageing-list{display:grid}
+.supplier-ageing-row{display:flex;justify-content:space-between;gap:12px;padding:15px 2px;border-bottom:1px solid #f0eee8;font-size:10px;color:#777}
+.supplier-ageing-row b{font-size:11px;color:#303129;white-space:nowrap}
+.supplier-report-footnote{font-size:9px;line-height:1.6;color:#999;margin:2px 0 10px}
+@media(max-width:1100px){.supplier-report-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.supplier-report-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.supplier-report-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.supplier-report-filters{align-items:stretch;flex-direction:column}.supplier-report-filters label{justify-content:space-between}.supplier-report-filters select{flex:1}.supplier-report-filters>small{margin-left:0}.supplier-report-panel{padding:13px}.supplier-trend{gap:5px}.supplier-trend-month>small{font-size:7px}}
