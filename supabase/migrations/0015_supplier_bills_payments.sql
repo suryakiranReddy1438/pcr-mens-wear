@@ -33,6 +33,18 @@ drop policy if exists "active staff read supplier payments" on public.supplier_p
 create policy "active staff read supplier payments" on public.supplier_payments for select to authenticated using(public.is_staff_active());
 grant select on public.supplier_bills,public.supplier_payments to authenticated;
 revoke all on public.supplier_bills,public.supplier_payments from anon,authenticated;
+grant select on public.supplier_bills,public.supplier_payments to authenticated;
+
+-- Backfill bills for receipts posted before this migration.
+insert into public.supplier_bills(supplier_id,goods_receipt_id,bill_number,bill_date,bill_amount)
+select po.supplier_id,gr.id,coalesce(nullif(trim(gr.supplier_invoice_number),''),gr.receipt_number),gr.received_date,
+       coalesce(sum(gri.accepted_quantity*gri.unit_cost),0)::numeric(12,2)
+from public.goods_receipts gr
+join public.purchase_orders po on po.id=gr.purchase_order_id
+left join public.goods_receipt_items gri on gri.goods_receipt_id=gr.id
+where gr.status='posted'
+group by po.supplier_id,gr.id,gr.supplier_invoice_number,gr.receipt_number,gr.received_date
+on conflict(goods_receipt_id) do nothing;
 
 create or replace function public.create_supplier_bill_for_posted_receipt()
 returns trigger language plpgsql security definer set search_path=''
