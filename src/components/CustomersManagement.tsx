@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { RefreshCw, Search, UserRound, ShoppingBag, RotateCcw, CalendarDays, Phone, ArrowUpRight } from "lucide-react";
+import { RefreshCw, Search, UserRound, ShoppingBag, RotateCcw, CalendarDays, Phone } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import { money } from "../data";
 
